@@ -1,0 +1,24 @@
+name: Sincronizar Editais PNCP
+
+on:
+  schedule:
+    # Executa a cada 4 horas (horário UTC) — 100% dentro do plano gratuito do GitHub Actions
+    - cron: "0 */4 * * *"
+  workflow_dispatch:
+
+jobs:
+  sync-pncp:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Disparar sincronização do RadarPNCP
+        run: |
+          response=$(curl -sS -w "\n%{http_code}" -X POST "${{ secrets.APP_URL }}/api/cron/sync-pncp" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json")
+          http_code=$(echo "$response" | tail -n1)
+          body=$(echo "$response" | sed '$d')
+          echo "HTTP Status: $http_code"
+          echo "Response: $body"
+          if [ "$http_code" -ne 200 ]; then
+            exit 1
+          fi
