@@ -12,7 +12,7 @@ export default async function DashboardPage() {
   if (!supabase) {
     return (
       <div className="min-h-screen bg-slate-50">
-        <Navbar />
+        <Navbar variant="dark" />
         <main className="mx-auto max-w-2xl px-4 py-16 text-center">
           <h1 className="text-2xl font-bold text-slate-900">Configure o Supabase</h1>
           <p className="mt-2 text-sm text-slate-600">
@@ -84,7 +84,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <Navbar isAuthenticated />
+      <Navbar isAuthenticated variant="dark" />
       <DashboardClient
         profile={profile}
         isPro={isProActive(profile)}

@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  ArrowUpRight,
   Bell,
+  Building2,
   CheckCircle2,
   Circle,
   Crown,
@@ -372,131 +374,147 @@ export function DashboardClient({
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      {/* HEADER DO PAINEL */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold text-slate-900">
-              Olá, {profile.full_name || profile.email}
-            </h1>
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-bold uppercase ${
-                isPro
-                  ? "bg-emerald-100 text-emerald-800"
-                  : "bg-slate-200 text-slate-700"
-              }`}
+    <div>
+      {/* CABEÇALHO ESCURO EXECUTIVO + KPIS EM GLASSMORPHISM */}
+      <section className="relative overflow-hidden bg-[#070B14] pb-20 pt-8 text-white">
+        <div aria-hidden="true" className="bg-grid-dark pointer-events-none absolute inset-0" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-0 h-80 w-[820px] -translate-x-1/2 rounded-full bg-gradient-to-b from-emerald-500/20 via-teal-500/10 to-transparent blur-3xl"
+        />
+
+        <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
+            <div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                  Olá, {profile.full_name || profile.email}
+                </h1>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 font-mono text-[11px] font-bold uppercase ${
+                    isPro
+                      ? "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/30"
+                      : "bg-white/10 text-slate-300 ring-1 ring-white/15"
+                  }`}
+                >
+                  {isPro && <Crown className="h-3.5 w-3.5" />}
+                  {isPro ? "Plano Pro" : "Plano Grátis"}
+                </span>
+              </div>
+              <p className="mt-1 text-sm text-slate-400">
+                {isPro && profile.plan_expires_at
+                  ? `Assinatura Pro ativa até ${formatDateBR(profile.plan_expires_at)}`
+                  : `Limite atual: ${rules.length}/${limits.maxRules} alerta • até ${limits.maxKeywordsPerRule} palavras-chave • ${limits.maxUfsPerRule} UF`}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 backdrop-blur-sm transition hover:bg-white/10 hover:text-white"
             >
-              {isPro && <Crown className="h-3.5 w-3.5" />}
-              {isPro ? "Plano Pro" : "Plano Grátis"}
-            </span>
+              <LogOut className="h-4 w-4" />
+              Sair
+            </button>
           </div>
-          <p className="mt-1 text-sm text-slate-500">
-            {isPro && profile.plan_expires_at
-              ? `Assinatura Pro ativa até ${formatDateBR(profile.plan_expires_at)}`
-              : `Limite atual: ${rules.length}/${limits.maxRules} alerta • até ${limits.maxKeywordsPerRule} palavras-chave • ${limits.maxUfsPerRule} UF`}
-          </p>
-        </div>
 
-        <button
-          type="button"
-          onClick={handleSignOut}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
-        >
-          <LogOut className="h-4 w-4" />
-          Sair
-        </button>
-      </div>
-
-      {/* CHECKLIST DE ONBOARDING (SÓ APARECE ATÉ CONCLUIR) */}
-      {showOnboarding && (
-        <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
-          <div className="text-xs font-bold uppercase tracking-wide text-emerald-800">
-            Configure seu Radar em 3 passos rápidos
-          </div>
-          <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-xs">
-              {rules.length > 0 ? (
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-              ) : (
-                <Circle className="h-4 w-4 shrink-0 text-slate-300" />
-              )}
-              <span>1. Criar sua primeira regra de alerta</span>
+          {/* 4 CARDS DE KPI EM GLASSMORPHISM */}
+          <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-400">
+                <span>Volume Capturado</span>
+                <TrendingUp className="h-4 w-4 text-emerald-400" />
+              </div>
+              <div className="mt-2 font-mono text-xl font-extrabold text-emerald-400 tabular-nums">
+                {kpis.totalOpportunityValue > 0
+                  ? formatCompactBRL(kpis.totalOpportunityValue)
+                  : "R$ 0"}
+              </div>
+              <div className="mt-0.5 text-[11px] text-slate-400">em oportunidades ativas</div>
             </div>
-            <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-xs">
-              {profile.telegram_chat_id ? (
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-              ) : (
-                <Circle className="h-4 w-4 shrink-0 text-slate-300" />
-              )}
-              <span>2. Conectar seu Telegram em 1 clique</span>
+
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-400">
+                <span>Editais Capturados</span>
+                <Bell className="h-4 w-4 text-emerald-400" />
+              </div>
+              <div className="mt-2 font-mono text-xl font-extrabold text-white tabular-nums">
+                {kpis.totalCaptured}
+              </div>
+              <div className="mt-0.5 text-[11px] text-slate-400">
+                {kpis.savedCount} marcado(s) como favorito ⭐
+              </div>
             </div>
-            <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-xs">
-              {deliveries.length > 0 ? (
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-              ) : (
-                <Circle className="h-4 w-4 shrink-0 text-slate-300" />
-              )}
-              <span>3. Receber e favoritar editais</span>
+
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-400">
+                <span>Alertas Ativos</span>
+                <Flame className="h-4 w-4 text-amber-400" />
+              </div>
+              <div className="mt-2 font-mono text-xl font-extrabold text-white tabular-nums">
+                {kpis.activeRulesCount}
+                <span className="text-sm font-medium text-slate-500">/{limits.maxRules}</span>
+              </div>
+              <div className="mt-0.5 text-[11px] text-slate-400">monitorando PNCP a cada 4h</div>
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-400">
+                <span>Canal Telegram</span>
+                <Send className="h-4 w-4 text-sky-400" />
+              </div>
+              <div className="mt-2 text-xl font-extrabold text-white">
+                {profile.telegram_chat_id ? "Conectado" : "Pendente"}
+              </div>
+              <div className="mt-0.5 text-[11px] text-slate-400">
+                {profile.telegram_username ? `@${profile.telegram_username}` : "Vincule abaixo"}
+              </div>
             </div>
           </div>
         </div>
-      )}
+      </section>
 
-      {/* CARDS DE KPI */}
-      <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Volume Capturado</span>
-            <TrendingUp className="h-4 w-4 text-emerald-600" />
+      {/* CONTEÚDO PRINCIPAL SOBREPONDO SUAVEMENTE O CABEÇALHO */}
+      <div className="relative z-10 mx-auto -mt-10 max-w-6xl px-4 pb-16 sm:px-6">
+        {/* CHECKLIST DE ONBOARDING (SÓ APARECE ATÉ CONCLUIR) */}
+        {showOnboarding && (
+          <div className="mb-5 rounded-3xl border border-emerald-200 bg-white p-5 shadow-md shadow-slate-200/60">
+            <div className="text-xs font-bold uppercase tracking-wide text-emerald-800">
+              Configure seu Radar em 3 passos rápidos
+            </div>
+            <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <div className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-700">
+                {rules.length > 0 ? (
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                ) : (
+                  <Circle className="h-4 w-4 shrink-0 text-slate-300" />
+                )}
+                <span>1. Criar sua primeira regra de alerta</span>
+              </div>
+              <div className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-700">
+                {profile.telegram_chat_id ? (
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                ) : (
+                  <Circle className="h-4 w-4 shrink-0 text-slate-300" />
+                )}
+                <span>2. Conectar seu Telegram em 1 clique</span>
+              </div>
+              <div className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-700">
+                {deliveries.length > 0 ? (
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                ) : (
+                  <Circle className="h-4 w-4 shrink-0 text-slate-300" />
+                )}
+                <span>3. Receber e favoritar editais</span>
+              </div>
+            </div>
           </div>
-          <div className="mt-2 text-xl font-extrabold text-slate-900">
-            {kpis.totalOpportunityValue > 0 ? formatCompactBRL(kpis.totalOpportunityValue) : "R$ 0"}
-          </div>
-          <div className="mt-0.5 text-[11px] text-slate-500">em oportunidades ativas</div>
-        </div>
+        )}
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Editais Capturados</span>
-            <Bell className="h-4 w-4 text-emerald-600" />
-          </div>
-          <div className="mt-2 text-xl font-extrabold text-slate-900">{kpis.totalCaptured}</div>
-          <div className="mt-0.5 text-[11px] text-slate-500">
-            {kpis.savedCount} marcado(s) como favorito ⭐
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Alertas Ativos</span>
-            <Flame className="h-4 w-4 text-amber-500" />
-          </div>
-          <div className="mt-2 text-xl font-extrabold text-slate-900">
-            {kpis.activeRulesCount}
-            <span className="text-sm font-medium text-slate-400">/{limits.maxRules}</span>
-          </div>
-          <div className="mt-0.5 text-[11px] text-slate-500">monitorando PNCP a cada 4h</div>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>Canal Telegram</span>
-            <Send className="h-4 w-4 text-sky-500" />
-          </div>
-          <div className="mt-2 text-xl font-extrabold text-slate-900">
-            {profile.telegram_chat_id ? "Conectado" : "Pendente"}
-          </div>
-          <div className="mt-0.5 text-[11px] text-slate-500">
-            {profile.telegram_username ? `@${profile.telegram_username}` : "Vincule abaixo"}
-          </div>
-        </div>
-      </div>
-
-      {/* CARTÃO DE TELEGRAM + UPGRADE */}
-      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
-        {/* TELEGRAM */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        {/* CARTÃO DE TELEGRAM + UPGRADE */}
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          {/* TELEGRAM */}
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-md shadow-slate-200/50">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 text-sky-600">
@@ -560,7 +578,7 @@ export function DashboardClient({
         {/* UPGRADE PIX */}
         <div
           id="upgrade"
-          className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-slate-900 to-slate-800 p-5 text-white shadow-xs"
+          className="relative overflow-hidden rounded-3xl border border-emerald-500/40 bg-[#0B1120] p-6 text-white shadow-xl"
         >
           <div className="flex items-center gap-2 text-emerald-400">
             <Crown className="h-5 w-5" />
@@ -1090,13 +1108,21 @@ export function DashboardClient({
               return (
                 <div
                   key={item.id}
-                  className={`rounded-2xl border bg-white p-5 shadow-xs transition ${
-                    isSaved ? "border-amber-300 ring-1 ring-amber-200" : "border-slate-200"
+                  className={`group relative rounded-2xl border bg-white p-5 pl-6 shadow-xs transition hover:shadow-md hover:shadow-slate-200/50 ${
+                    isSaved
+                      ? "border-amber-300 ring-1 ring-amber-200"
+                      : "border-slate-200/90 hover:border-emerald-300"
                   }`}
                 >
+                  <span
+                    aria-hidden="true"
+                    className={`absolute bottom-4 left-0 top-4 w-1 rounded-r-full ${
+                      isSaved ? "bg-amber-400" : "bg-emerald-500/80 group-hover:bg-emerald-600"
+                    }`}
+                  />
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-800">
+                      <span className="rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">
                         {edital.modalidade_nome}
                       </span>
                       <DeadlineBadge isoDate={edital.data_encerramento_proposta} />
@@ -1107,12 +1133,15 @@ export function DashboardClient({
                     </span>
                   </div>
 
-                  <h4 className="mt-2.5 text-base font-bold text-slate-900">{edital.orgao_nome}</h4>
+                  <h4 className="mt-2.5 flex items-center gap-1.5 text-base font-bold text-slate-900">
+                    <Building2 className="h-4 w-4 shrink-0 text-slate-400" />
+                    <span>{edital.orgao_nome}</span>
+                  </h4>
                   <p className="mt-1 text-sm text-slate-600">{edital.objeto_compra}</p>
 
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-extrabold text-slate-900">
+                      <span className="font-mono text-sm font-extrabold text-slate-900 tabular-nums">
                         {formatCurrencyBRL(edital.valor_estimado)}
                       </span>
                       {item.matched_keywords.map((kw) => (
@@ -1175,10 +1204,10 @@ export function DashboardClient({
                         href={edital.link_pncp}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                        className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-600"
                       >
                         Abrir Edital
-                        <ExternalLink className="h-3.5 w-3.5" />
+                        <ArrowUpRight className="h-3.5 w-3.5" />
                       </a>
                     </div>
                   </div>
@@ -1192,9 +1221,10 @@ export function DashboardClient({
       {/* CONTEÚDO: BUSCA AO VIVO */}
       {tab === "search" && (
         <div className="mt-6">
-          <LiveSearchPreview />
+          <LiveSearchPreview autoLoad={false} />
         </div>
       )}
+      </div>
     </div>
   );
 }
