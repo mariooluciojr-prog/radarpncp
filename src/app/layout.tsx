@@ -1,13 +1,38 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
+const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "https://radarpncp-xi.vercel.app").replace(
+  /\/+$/,
+  ""
+);
+
+const SITE_TITLE = "RadarPNCP — Alertas de Licitações do PNCP no Telegram";
+const SITE_DESCRIPTION =
+  "Monitore pregões eletrônicos e dispensas direto da API oficial do PNCP. Receba alertas filtrados no Telegram a partir de R$ 0.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(APP_URL),
   title: {
-    default: "RadarPNCP — Inteligência e Alertas de Licitações Públicas no Telegram",
+    default: SITE_TITLE,
     template: "%s | RadarPNCP",
   },
-  description:
-    "Monitore automaticamente pregões eletrônicos e dispensas de licitação direto da API oficial do PNCP (Lei 14.133/2021). Receba alertas filtrados no Telegram e E-mail.",
+  description: SITE_DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "pt_BR",
+    url: APP_URL,
+    siteName: "RadarPNCP",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
   keywords: [
     "licitações públicas",
     "PNCP",
@@ -16,6 +41,72 @@ export const metadata: Metadata = {
     "dispensa de licitação",
     "vender para o governo",
     "MEI licitação",
+  ],
+};
+
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${APP_URL}/#organization`,
+      name: "RadarPNCP",
+      url: APP_URL,
+      logo: `${APP_URL}/icon.svg`,
+      description:
+        "Plataforma brasileira independente de monitoramento e alertas inteligentes de licitações públicas integrada à API oficial do PNCP (Lei 14.133/2021).",
+      areaServed: {
+        "@type": "Country",
+        name: "Brazil",
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${APP_URL}/#website`,
+      url: APP_URL,
+      name: "RadarPNCP",
+      inLanguage: "pt-BR",
+      publisher: { "@id": `${APP_URL}/#organization` },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${APP_URL}/licitacoes?q={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${APP_URL}/#software`,
+      name: "RadarPNCP",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web, Telegram",
+      inLanguage: "pt-BR",
+      url: APP_URL,
+      description: SITE_DESCRIPTION,
+      publisher: { "@id": `${APP_URL}/#organization` },
+      offers: [
+        {
+          "@type": "Offer",
+          name: "Plano Starter Grátis",
+          price: "0.00",
+          priceCurrency: "BRL",
+          availability: "https://schema.org/InStock",
+        },
+        {
+          "@type": "Offer",
+          name: "Plano Pro Mensal (Pix)",
+          price: "39.90",
+          priceCurrency: "BRL",
+          availability: "https://schema.org/InStock",
+        },
+        {
+          "@type": "Offer",
+          name: "Plano Pro Anual (Pix)",
+          price: "349.00",
+          priceCurrency: "BRL",
+          availability: "https://schema.org/InStock",
+        },
+      ],
+    },
   ],
 };
 
@@ -32,6 +123,10 @@ export default function RootLayout({
         <link
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
           rel="stylesheet"
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
         />
       </head>
       <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased selection:bg-emerald-200 selection:text-emerald-950">

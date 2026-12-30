@@ -51,8 +51,25 @@ export default async function HomePage() {
   const user = supabase ? (await supabase.auth.getUser()).data.user : null;
   const isAuthenticated = Boolean(user);
 
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ_ITEMS.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.a,
+      },
+    })),
+  };
+
   return (
     <div className="min-h-screen bg-slate-50">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       <Navbar isAuthenticated={isAuthenticated} variant="dark" />
 
       {/* ================================================================
