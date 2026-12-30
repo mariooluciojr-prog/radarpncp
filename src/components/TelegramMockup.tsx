@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 
 export function TelegramMockup() {
@@ -47,10 +48,13 @@ export function TelegramMockup() {
             <span className="font-mono text-xs font-semibold text-[#111315] tabular-nums">
               R$ 85.010,67
             </span>
-            <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#0B3B2E]">
-              Abrir no PNCP
+            <Link
+              href="/licitacoes/sp/ti-e-informatica"
+              className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#0B3B2E] underline-offset-4 transition-colors hover:underline"
+            >
+              Ver editais de TI em SP
               <ArrowUpRight className="h-3 w-3" />
-            </span>
+            </Link>
           </div>
         </div>
 
@@ -75,10 +79,13 @@ export function TelegramMockup() {
             <span className="font-mono text-xs font-semibold text-[#111315] tabular-nums">
               R$ 147.087,20
             </span>
-            <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#0B3B2E]">
-              Abrir no PNCP
+            <Link
+              href="/licitacoes/sp/manutencao-e-engenharia"
+              className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#0B3B2E] underline-offset-4 transition-colors hover:underline"
+            >
+              Ver editais de Manutenção
               <ArrowUpRight className="h-3 w-3" />
-            </span>
+            </Link>
           </div>
         </div>
       </div>
