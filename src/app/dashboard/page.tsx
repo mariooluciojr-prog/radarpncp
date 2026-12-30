@@ -32,22 +32,39 @@ export default async function DashboardPage() {
     redirect("/login?next=/dashboard");
   }
 
-  const [{ data: profileData }, { data: rulesData }, { data: deliveriesData }] =
-    await Promise.all([
-      supabase.from("profiles").select("*").eq("id", user.id).single(),
-      supabase
-        .from("alert_rules")
-        .select("*")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false }),
-      supabase
-        .from("alert_deliveries")
-        .select("id, rule_id, numero_controle_pncp, channel, matched_keywords, sent_at, editais(*)")
-        .eq("user_id", user.id)
-        .eq("channel", "dashboard")
-        .order("sent_at", { ascending: false })
-        .limit(40),
-    ]);
+  const [{ data: profileData }, { data: rulesData }] = await Promise.all([
+    supabase.from("profiles").select("*").eq("id", user.id).single(),
+    supabase
+      .from("alert_rules")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false }),
+  ]);
+
+  // Busca deliveries com coluna `status` (fallback gracioso caso migration_v2 ainda não tenha rodado)
+  const deliveriesWithStatus = await supabase
+    .from("alert_deliveries")
+    .select(
+      "id, rule_id, numero_controle_pncp, channel, matched_keywords, status, sent_at, editais(*)"
+    )
+    .eq("user_id", user.id)
+    .eq("channel", "dashboard")
+    .order("sent_at", { ascending: false })
+    .limit(60);
+
+  let initialDeliveries: AlertDeliveryWithEdital[] = [];
+  if (deliveriesWithStatus.error && deliveriesWithStatus.error.message.includes("status")) {
+    const fallback = await supabase
+      .from("alert_deliveries")
+      .select("id, rule_id, numero_controle_pncp, channel, matched_keywords, sent_at, editais(*)")
+      .eq("user_id", user.id)
+      .eq("channel", "dashboard")
+      .order("sent_at", { ascending: false })
+      .limit(60);
+    initialDeliveries = (fallback.data ?? []) as unknown as AlertDeliveryWithEdital[];
+  } else {
+    initialDeliveries = (deliveriesWithStatus.data ?? []) as unknown as AlertDeliveryWithEdital[];
+  }
 
   const profile: UserProfile = (profileData as UserProfile | null) ?? {
     id: user.id,
@@ -72,7 +89,7 @@ export default async function DashboardPage() {
         profile={profile}
         isPro={isProActive(profile)}
         initialRules={(rulesData ?? []) as AlertRule[]}
-        deliveries={(deliveriesData ?? []) as unknown as AlertDeliveryWithEdital[]}
+        initialDeliveries={initialDeliveries}
       />
     </div>
   );

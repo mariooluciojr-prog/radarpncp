@@ -33,6 +33,19 @@ export function matchEditalAgainstRule(edital: Edital, rule: AlertRule): MatchRe
     }
   }
 
+  // 1b. Filtro opcional de Município (se configurado)
+  const municipios = rule.municipios ?? [];
+  if (municipios.length > 0) {
+    const editalCity = normalizeText(edital.municipio ?? "");
+    const allowedCities = municipios.map(normalizeText).filter(Boolean);
+    if (
+      allowedCities.length > 0 &&
+      (!editalCity || !allowedCities.some((city) => editalCity.includes(city)))
+    ) {
+      return { matched: false, matchedKeywords: [] };
+    }
+  }
+
   // 2. Filtro de Modalidade (se configurado)
   if (rule.modalidades.length > 0 && !rule.modalidades.includes(edital.modalidade_id)) {
     return { matched: false, matchedKeywords: [] };

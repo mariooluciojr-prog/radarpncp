@@ -70,7 +70,7 @@ export async function POST(request: Request) {
 
     const { data: currentProfile } = await admin
       .from("profiles")
-      .select("plan_expires_at, telegram_chat_id")
+      .select("email, full_name, plan_expires_at, telegram_chat_id")
       .eq("id", userId)
       .single();
 
@@ -98,6 +98,23 @@ export async function POST(request: Request) {
           "🎉 <b>Plano RadarPNCP Pro ativado!</b>",
           "",
           "Seu pagamento via Pix foi confirmado. Agora você tem alertas em tempo real, até 10 regras de monitoramento e cobertura em todos os 27 estados.",
+        ].join("\n")
+      );
+    }
+
+    // Notifica o dono do SaaS no Telegram pessoal sobre a nova venda
+    const adminChatId = process.env.ADMIN_TELEGRAM_CHAT_ID;
+    if (adminChatId) {
+      const amount = payment.transaction_amount ?? PLAN_PRICING[cycle].amount;
+      await sendTelegramMessage(
+        adminChatId,
+        [
+          "💰 <b>Nova Venda Confirmada — RadarPNCP!</b>",
+          "",
+          `📦 <b>Plano:</b> ${PLAN_PRICING[cycle].label}`,
+          `💵 <b>Valor:</b> R$ ${amount.toFixed(2).replace(".", ",")}`,
+          `👤 <b>Cliente:</b> ${currentProfile?.full_name || "Sem nome"} (${currentProfile?.email || userId})`,
+          `🧾 <b>MP Payment ID:</b> <code>${payment.id}</code>`,
         ].join("\n")
       );
     }

@@ -24,6 +24,7 @@ export interface AlertRule {
   keywords: string[];
   negative_keywords: string[];
   ufs: string[];
+  municipios?: string[];
   modalidades: number[];
   min_value: number | null;
   max_value: number | null;
@@ -50,12 +51,15 @@ export interface Edital {
   link_sistema_origem: string | null;
 }
 
+export type DeliveryStatus = "new" | "saved" | "dismissed";
+
 export interface AlertDeliveryWithEdital {
   id: string;
   rule_id: string | null;
   numero_controle_pncp: string;
   channel: "telegram" | "email" | "dashboard";
   matched_keywords: string[];
+  status?: DeliveryStatus;
   sent_at: string;
   editais: Edital | null;
 }

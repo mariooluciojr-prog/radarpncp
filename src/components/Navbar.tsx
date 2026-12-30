@@ -22,11 +22,14 @@ export function Navbar({ isAuthenticated = false }: NavbarProps) {
           <Link href="/licitacoes" className="transition hover:text-slate-900">
             Buscar Editais
           </Link>
-          <Link href="/#como-funciona" className="transition hover:text-slate-900">
-            Como Funciona
+          <Link href="/#comparativo" className="transition hover:text-slate-900">
+            Comparativo
           </Link>
           <Link href="/#precos" className="transition hover:text-slate-900">
             Preços
+          </Link>
+          <Link href="/#faq" className="transition hover:text-slate-900">
+            Dúvidas
           </Link>
         </nav>
 

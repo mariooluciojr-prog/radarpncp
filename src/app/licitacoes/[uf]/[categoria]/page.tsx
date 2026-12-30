@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BellRing, ExternalLink, MapPin } from "lucide-react";
+import { DeadlineBadge } from "@/components/DeadlineBadge";
 import { Navbar } from "@/components/Navbar";
 import {
   BRAZILIAN_UFS,
@@ -132,9 +133,12 @@ export default async function ProgrammaticSeoPage({ params }: PageProps) {
                 className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-800">
-                    {edital.modalidade_nome}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-800">
+                      {edital.modalidade_nome}
+                    </span>
+                    <DeadlineBadge isoDate={edital.data_encerramento_proposta} />
+                  </div>
                   <span className="flex items-center gap-1 text-slate-500">
                     <MapPin className="h-3.5 w-3.5" />
                     {edital.municipio ? `${edital.municipio}/${edital.uf}` : edital.uf} •{" "}

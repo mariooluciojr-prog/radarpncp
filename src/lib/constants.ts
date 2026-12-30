@@ -136,6 +136,109 @@ export const SEO_CATEGORIES: SeoCategory[] = [
   },
 ];
 
+export interface AlertPreset {
+  id: string;
+  icon: string;
+  label: string;
+  name: string;
+  keywords: string[];
+  negativeKeywords: string[];
+}
+
+export const ALERT_PRESETS: AlertPreset[] = [
+  {
+    id: "ti",
+    icon: "💻",
+    label: "TI & Notebooks",
+    name: "TI, Computadores e Software",
+    keywords: ["notebook", "computador", "servidor", "informática", "software"],
+    negativeKeywords: ["locação de veículo"],
+  },
+  {
+    id: "limpeza",
+    icon: "🧹",
+    label: "Limpeza",
+    name: "Limpeza e Conservação",
+    keywords: ["limpeza", "conservação", "higienização", "descartáveis"],
+    negativeKeywords: ["limpeza de fossa", "entulho"],
+  },
+  {
+    id: "climatizacao",
+    icon: "❄️",
+    label: "Ar-Condicionado",
+    name: "Climatização e Ar-Condicionado",
+    keywords: ["ar condicionado", "climatização", "refrigeração", "split"],
+    negativeKeywords: ["veicular"],
+  },
+  {
+    id: "reformas",
+    icon: "🏗️",
+    label: "Obras e Reformas",
+    name: "Manutenção Predial e Reformas",
+    keywords: ["reforma", "manutenção predial", "engenharia", "elétrica", "pintura"],
+    negativeKeywords: ["rodovia", "pavimentação asfáltica"],
+  },
+  {
+    id: "saude",
+    icon: "🏥",
+    label: "Saúde",
+    name: "Materiais Hospitalares e Saúde",
+    keywords: ["hospitalar", "medicamento", "odontológico", "laboratório"],
+    negativeKeywords: ["veterinário"],
+  },
+  {
+    id: "papelaria",
+    icon: "📦",
+    label: "Papelaria",
+    name: "Papelaria e Escritório",
+    keywords: ["papelaria", "expediente", "escritório", "toner", "mobiliário"],
+    negativeKeywords: ["gráfica"],
+  },
+];
+
+export interface DeadlineInfo {
+  label: string;
+  tone: "urgent" | "soon" | "open" | "closed" | "unknown";
+  daysLeft: number | null;
+}
+
+export function getDeadlineInfo(isoDate: string | null | undefined): DeadlineInfo {
+  if (!isoDate) {
+    return { label: "Prazo no edital", tone: "unknown", daysLeft: null };
+  }
+  const target = new Date(isoDate);
+  if (Number.isNaN(target.getTime())) {
+    return { label: "Prazo no edital", tone: "unknown", daysLeft: null };
+  }
+
+  const diffMs = target.getTime() - Date.now();
+  const daysLeft = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+  if (daysLeft < 0) {
+    return { label: "Encerrado", tone: "closed", daysLeft };
+  }
+  if (daysLeft === 0) {
+    return { label: "Encerra hoje!", tone: "urgent", daysLeft: 0 };
+  }
+  if (daysLeft <= 3) {
+    return { label: `Encerra em ${daysLeft}d`, tone: "urgent", daysLeft };
+  }
+  if (daysLeft <= 7) {
+    return { label: `Encerra em ${daysLeft}d`, tone: "soon", daysLeft };
+  }
+  return { label: `Aberto (${daysLeft}d)`, tone: "open", daysLeft };
+}
+
+export function formatCompactBRL(value: number): string {
+  if (value >= 1_000_000) {
+    return `R$ ${(value / 1_000_000).toFixed(2).replace(".", ",")} mi`;
+  }
+  if (value >= 1_000) {
+    return `R$ ${(value / 1_000).toFixed(1).replace(".", ",")} mil`;
+  }
+  return formatCurrencyBRL(value);
+}
+
 export function formatCurrencyBRL(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) {
     return "Sigiloso / Não informado";

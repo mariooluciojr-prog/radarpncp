@@ -2,8 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ExternalLink, Loader2, MapPin, Search, Sparkles } from "lucide-react";
-import { BRAZILIAN_UFS, formatCurrencyBRL, formatDateBR } from "@/lib/constants";
+import { ExternalLink, Loader2, MapPin, Search, Share2, Sparkles } from "lucide-react";
+import { DeadlineBadge } from "@/components/DeadlineBadge";
+import {
+  ALERT_PRESETS,
+  BRAZILIAN_UFS,
+  formatCurrencyBRL,
+  formatDateBR,
+} from "@/lib/constants";
 import type { Edital } from "@/lib/types";
 
 interface LiveSearchPreviewProps {
@@ -22,15 +28,14 @@ export function LiveSearchPreview({
   const [results, setResults] = useState<Edital[] | null>(null);
   const [meta, setMeta] = useState<{ totalColetado: number; totalFiltrado: number } | null>(null);
 
-  async function handleSearch(e: React.FormEvent) {
-    e.preventDefault();
+  async function executeSearch(searchKeyword: string, searchUf: string) {
     setLoading(true);
     setError(null);
 
     try {
       const params = new URLSearchParams();
-      if (keyword.trim()) params.set("q", keyword.trim());
-      if (uf) params.set("uf", uf);
+      if (searchKeyword.trim()) params.set("q", searchKeyword.trim());
+      if (searchUf) params.set("uf", searchUf);
       params.set("days", "5");
 
       const res = await fetch(`/api/pncp/search?${params.toString()}`);
@@ -57,19 +62,59 @@ export function LiveSearchPreview({
     }
   }
 
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    void executeSearch(keyword, uf);
+  }
+
+  function handleQuickChip(chipKeywords: string[]) {
+    const query = chipKeywords.slice(0, 3).join(", ");
+    setKeyword(query);
+    void executeSearch(query, uf);
+  }
+
+  function buildWhatsappShareUrl(edital: Edital) {
+    const local = edital.municipio ? `${edital.municipio}/${edital.uf}` : edital.uf;
+    const text = [
+      `📡 *Oportunidade de Licitação (RadarPNCP)*`,
+      `🏛 *Órgão:* ${edital.orgao_nome} (${local})`,
+      `💰 *Valor estimado:* ${formatCurrencyBRL(edital.valor_estimado)}`,
+      `📝 *Objeto:* ${edital.objeto_compra.slice(0, 220)}`,
+      `🔗 *Edital oficial:* ${edital.link_pncp}`,
+    ].join("\n");
+    return `https://wa.me/?text=${encodeURIComponent(text)}`;
+  }
+
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/60 sm:p-6">
-      <div className="mb-4 flex items-center justify-between gap-2">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
           <Sparkles className="h-4 w-4" />
-          Teste ao vivo direto da API oficial do PNCP
+          Teste ao vivo direto da API oficial do PNCP — sem precisar criar conta
         </div>
         <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
           Pregões + Dispensas (últimos 5 dias)
         </span>
       </div>
 
-      <form onSubmit={handleSearch} className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+      {/* Chips rápidos de 1 clique */}
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <span className="text-xs font-medium text-slate-500">Testar segmento:</span>
+        {ALERT_PRESETS.map((preset) => (
+          <button
+            key={preset.id}
+            type="button"
+            disabled={loading}
+            onClick={() => handleQuickChip(preset.keywords)}
+            className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-50"
+          >
+            <span>{preset.icon}</span>
+            {preset.label}
+          </button>
+        ))}
+      </div>
+
+      <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-3 sm:grid-cols-12">
         <div className="sm:col-span-6">
           <input
             type="text"
@@ -124,26 +169,29 @@ export function LiveSearchPreview({
               href="/login?mode=signup"
               className="font-semibold text-emerald-700 hover:underline"
             >
-              Receber alertas automáticos dessa busca →
+              Receber alertas automáticos dessa busca no Telegram →
             </Link>
           </div>
 
           {results.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-600">
-              Nenhum edital encontrado com essa palavra-chave nos últimos 5 dias. Tente um termo
-              mais amplo ou deixe o estado como &quot;Todo o Brasil&quot;.
+              Nenhum edital encontrado com essa palavra-chave nos últimos 5 dias. Tente outro nicho
+              nos botões acima ou selecione &quot;Todo o Brasil&quot;.
             </div>
           ) : (
-            <div className="max-h-96 space-y-3 overflow-y-auto pr-1">
-              {results.slice(0, 8).map((edital) => (
+            <div className="max-h-[420px] space-y-3 overflow-y-auto pr-1">
+              {results.slice(0, 10).map((edital) => (
                 <div
                   key={edital.numero_controle_pncp}
                   className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 transition hover:border-emerald-300 hover:bg-white"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-800">
-                      {edital.modalidade_nome}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-800">
+                        {edital.modalidade_nome}
+                      </span>
+                      <DeadlineBadge isoDate={edital.data_encerramento_proposta} />
+                    </div>
                     <span className="flex items-center gap-1 text-slate-500">
                       <MapPin className="h-3.5 w-3.5" />
                       {edital.municipio ? `${edital.municipio}/${edital.uf}` : edital.uf} •{" "}
@@ -153,18 +201,29 @@ export function LiveSearchPreview({
                   <h4 className="mt-2 text-sm font-bold text-slate-900">{edital.orgao_nome}</h4>
                   <p className="mt-1 line-clamp-2 text-sm text-slate-600">{edital.objeto_compra}</p>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-slate-900">
+                    <span className="text-sm font-bold text-slate-900">
                       {formatCurrencyBRL(edital.valor_estimado)}
                     </span>
-                    <a
-                      href={edital.link_pncp}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
-                    >
-                      Ver no PNCP
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
+                    <div className="flex items-center gap-3">
+                      <a
+                        href={buildWhatsappShareUrl(edital)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-emerald-700"
+                      >
+                        <Share2 className="h-3.5 w-3.5" />
+                        WhatsApp
+                      </a>
+                      <a
+                        href={edital.link_pncp}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                      >
+                        Ver no PNCP
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
                   </div>
                 </div>
               ))}

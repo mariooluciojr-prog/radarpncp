@@ -1,69 +1,196 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Bell,
   CheckCircle2,
+  Circle,
   Crown,
   ExternalLink,
+  Flame,
+  FlaskConical,
   Loader2,
   LogOut,
+  MapPin,
+  Pencil,
   Plus,
+  RotateCcw,
+  Search,
   Send,
+  Share2,
+  Star,
   Trash2,
+  TrendingUp,
+  X,
 } from "lucide-react";
 import { CheckoutButton } from "@/components/CheckoutButton";
+import { DeadlineBadge } from "@/components/DeadlineBadge";
 import { LiveSearchPreview } from "@/components/LiveSearchPreview";
 import {
+  ALERT_PRESETS,
   BRAZILIAN_UFS,
   PLAN_LIMITS,
   PNCP_MODALIDADES,
+  formatCompactBRL,
   formatCurrencyBRL,
   formatDateBR,
+  getDeadlineInfo,
 } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
-import type { AlertDeliveryWithEdital, AlertRule, UserProfile } from "@/lib/types";
+import type {
+  AlertDeliveryWithEdital,
+  AlertRule,
+  DeliveryStatus,
+  Edital,
+  UserProfile,
+} from "@/lib/types";
 
 interface DashboardClientProps {
   profile: UserProfile;
   isPro: boolean;
   initialRules: AlertRule[];
-  deliveries: AlertDeliveryWithEdital[];
+  initialDeliveries: AlertDeliveryWithEdital[];
+}
+
+interface TestRuleResult {
+  totalAnalisado: number;
+  totalCompativel: number;
+  sample: Array<Edital & { matched_keywords?: string[] }>;
 }
 
 export function DashboardClient({
   profile,
   isPro,
   initialRules,
-  deliveries,
+  initialDeliveries,
 }: DashboardClientProps) {
   const router = useRouter();
   const limits = PLAN_LIMITS[isPro ? "pro" : "free"];
 
   const [rules, setRules] = useState<AlertRule[]>(initialRules);
+  const [deliveries, setDeliveries] = useState<AlertDeliveryWithEdital[]>(initialDeliveries);
   const [tab, setTab] = useState<"alerts" | "feed" | "search">("alerts");
 
-  // Formulário de nova regra
+  // Formulário de regra (criação ou edição)
+  const [editingRuleId, setEditingRuleId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [keywordsText, setKeywordsText] = useState("");
   const [negativeText, setNegativeText] = useState("");
   const [selectedUfs, setSelectedUfs] = useState<string[]>(["SP"]);
+  const [municipiosText, setMunicipiosText] = useState("");
   const [selectedModalidades, setSelectedModalidades] = useState<number[]>([6, 8]);
   const [minValue, setMinValue] = useState("");
   const [maxValue, setMaxValue] = useState("");
   const [savingRule, setSavingRule] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
+  // Teste instantâneo de regra
+  const [testingRule, setTestingRule] = useState(false);
+  const [testResult, setTestResult] = useState<TestRuleResult | null>(null);
+
+  // Filtros do Mini-CRM de editais
+  const [feedFilter, setFeedFilter] = useState<"active" | "saved" | "urgent" | "dismissed">(
+    "active"
+  );
+  const [feedSearch, setFeedSearch] = useState("");
+  const [crmNotice, setCrmNotice] = useState<string | null>(null);
+
   // Vínculo com Telegram
   const [telegramLink, setTelegramLink] = useState<string | null>(null);
   const [loadingTelegram, setLoadingTelegram] = useState(false);
+
+  // KPIs calculados em tempo real
+  const kpis = useMemo(() => {
+    const activeDeliveries = deliveries.filter((d) => (d.status ?? "new") !== "dismissed");
+    const savedCount = deliveries.filter((d) => d.status === "saved").length;
+    const totalOpportunityValue = activeDeliveries.reduce((sum, item) => {
+      const v = item.editais?.valor_estimado;
+      return typeof v === "number" && v > 0 ? sum + v : sum;
+    }, 0);
+    const activeRulesCount = rules.filter((r) => r.is_active).length;
+
+    return {
+      totalCaptured: activeDeliveries.length,
+      savedCount,
+      totalOpportunityValue,
+      activeRulesCount,
+    };
+  }, [deliveries, rules]);
+
+  // Lista filtrada do Mini-CRM
+  const filteredDeliveries = useMemo(() => {
+    const q = feedSearch.trim().toLowerCase();
+    return deliveries.filter((item) => {
+      const status = item.status ?? "new";
+      const edital = item.editais;
+      if (!edital) return false;
+
+      if (feedFilter === "active" && status === "dismissed") return false;
+      if (feedFilter === "saved" && status !== "saved") return false;
+      if (feedFilter === "dismissed" && status !== "dismissed") return false;
+      if (feedFilter === "urgent") {
+        if (status === "dismissed") return false;
+        const info = getDeadlineInfo(edital.data_encerramento_proposta);
+        if (info.daysLeft === null || info.daysLeft < 0 || info.daysLeft > 5) return false;
+      }
+
+      if (q) {
+        const hay =
+          `${edital.orgao_nome} ${edital.objeto_compra} ${edital.municipio ?? ""} ${edital.uf} ${item.matched_keywords.join(" ")}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+
+      return true;
+    });
+  }, [deliveries, feedFilter, feedSearch]);
+
+  const showOnboarding = rules.length === 0 || !profile.telegram_chat_id;
 
   async function handleSignOut() {
     const supabase = createClient();
     await supabase.auth.signOut();
     router.push("/");
     router.refresh();
+  }
+
+  function resetForm() {
+    setEditingRuleId(null);
+    setName("");
+    setKeywordsText("");
+    setNegativeText("");
+    setMunicipiosText("");
+    setSelectedUfs(["SP"]);
+    setSelectedModalidades([6, 8]);
+    setMinValue("");
+    setMaxValue("");
+    setFormError(null);
+    setTestResult(null);
+  }
+
+  function applyPreset(presetId: string) {
+    const preset = ALERT_PRESETS.find((p) => p.id === presetId);
+    if (!preset) return;
+    setName(preset.name);
+    setKeywordsText(preset.keywords.slice(0, limits.maxKeywordsPerRule).join(", "));
+    setNegativeText(preset.negativeKeywords.join(", "));
+    setFormError(null);
+    setTestResult(null);
+  }
+
+  function startEditRule(rule: AlertRule) {
+    setEditingRuleId(rule.id);
+    setName(rule.name);
+    setKeywordsText(rule.keywords.join(", "));
+    setNegativeText(rule.negative_keywords.join(", "));
+    setSelectedUfs(rule.ufs.length > 0 ? rule.ufs : ["SP"]);
+    setMunicipiosText((rule.municipios ?? []).join(", "));
+    setSelectedModalidades(rule.modalidades.length > 0 ? rule.modalidades : [6, 8]);
+    setMinValue(rule.min_value !== null ? String(rule.min_value) : "");
+    setMaxValue(rule.max_value !== null ? String(rule.max_value) : "");
+    setFormError(null);
+    setTestResult(null);
+    setTab("alerts");
   }
 
   function toggleUf(sigla: string) {
@@ -84,11 +211,7 @@ export function DashboardClient({
     );
   }
 
-  async function handleCreateRule(e: React.FormEvent) {
-    e.preventDefault();
-    setSavingRule(true);
-    setFormError(null);
-
+  function parseRuleForm() {
     const keywords = keywordsText
       .split(",")
       .map((k) => k.trim())
@@ -99,19 +222,38 @@ export function DashboardClient({
       .map((k) => k.trim())
       .filter(Boolean);
 
+    const municipios = municipiosText
+      .split(",")
+      .map((c) => c.trim())
+      .filter(Boolean);
+
+    return {
+      name,
+      keywords,
+      negative_keywords,
+      ufs: selectedUfs,
+      municipios,
+      modalidades: selectedModalidades.length > 0 ? selectedModalidades : [6, 8],
+      min_value: minValue ? Number(minValue) : null,
+      max_value: maxValue ? Number(maxValue) : null,
+    };
+  }
+
+  async function handleSaveRule(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingRule(true);
+    setFormError(null);
+
+    const payload = parseRuleForm();
+
     try {
-      const res = await fetch("/api/alerts", {
-        method: "POST",
+      const endpoint = editingRuleId ? `/api/alerts/${editingRuleId}` : "/api/alerts";
+      const method = editingRuleId ? "PATCH" : "POST";
+
+      const res = await fetch(endpoint, {
+        method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          keywords,
-          negative_keywords,
-          ufs: selectedUfs,
-          modalidades: selectedModalidades.length > 0 ? selectedModalidades : [6, 8],
-          min_value: minValue ? Number(minValue) : null,
-          max_value: maxValue ? Number(maxValue) : null,
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = (await res.json()) as { rule?: AlertRule; error?: string };
@@ -119,16 +261,46 @@ export function DashboardClient({
         throw new Error(data.error ?? "Erro ao salvar alerta.");
       }
 
-      setRules((prev) => [data.rule!, ...prev]);
-      setName("");
-      setKeywordsText("");
-      setNegativeText("");
-      setMinValue("");
-      setMaxValue("");
+      if (editingRuleId) {
+        setRules((prev) => prev.map((r) => (r.id === editingRuleId ? data.rule! : r)));
+      } else {
+        setRules((prev) => [data.rule!, ...prev]);
+      }
+
+      resetForm();
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : "Erro ao criar alerta.");
+      setFormError(err instanceof Error ? err.message : "Erro ao salvar alerta.");
     } finally {
       setSavingRule(false);
+    }
+  }
+
+  async function handleTestRule() {
+    const payload = parseRuleForm();
+    if (payload.keywords.length === 0) {
+      setFormError("Informe ao menos 1 palavra-chave para testar.");
+      return;
+    }
+
+    setTestingRule(true);
+    setFormError(null);
+    setTestResult(null);
+
+    try {
+      const res = await fetch("/api/alerts/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json()) as TestRuleResult & { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error ?? "Falha ao testar regra.");
+      }
+      setTestResult(data);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Erro ao testar regra.");
+    } finally {
+      setTestingRule(false);
     }
   }
 
@@ -136,6 +308,7 @@ export function DashboardClient({
     const res = await fetch(`/api/alerts/${id}`, { method: "DELETE" });
     if (res.ok) {
       setRules((prev) => prev.filter((r) => r.id !== id));
+      if (editingRuleId === id) resetForm();
     }
   }
 
@@ -152,6 +325,26 @@ export function DashboardClient({
     }
   }
 
+  async function handleUpdateDeliveryStatus(id: string, nextStatus: DeliveryStatus) {
+    const previous = deliveries;
+    setCrmNotice(null);
+    setDeliveries((prev) =>
+      prev.map((d) => (d.id === id ? { ...d, status: nextStatus } : d))
+    );
+
+    const res = await fetch(`/api/deliveries/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: nextStatus }),
+    });
+
+    if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      setDeliveries(previous);
+      setCrmNotice(data.error ?? "Não foi possível atualizar o status.");
+    }
+  }
+
   async function handleGenerateTelegramLink() {
     setLoadingTelegram(true);
     try {
@@ -165,10 +358,23 @@ export function DashboardClient({
     }
   }
 
+  function buildWhatsappShareUrl(edital: Edital) {
+    const local = edital.municipio ? `${edital.municipio}/${edital.uf}` : edital.uf;
+    const text = [
+      `📡 *Licitação encontrada no RadarPNCP*`,
+      `🏛 *Órgão:* ${edital.orgao_nome} (${local})`,
+      `💰 *Valor estimado:* ${formatCurrencyBRL(edital.valor_estimado)}`,
+      `📅 *Encerramento:* ${formatDateBR(edital.data_encerramento_proposta)}`,
+      `📝 *Objeto:* ${edital.objeto_compra.slice(0, 240)}`,
+      `🔗 *Edital:* ${edital.link_pncp}`,
+    ].join("\n");
+    return `https://wa.me/?text=${encodeURIComponent(text)}`;
+  }
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       {/* HEADER DO PAINEL */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="text-2xl font-bold text-slate-900">
@@ -202,10 +408,95 @@ export function DashboardClient({
         </button>
       </div>
 
+      {/* CHECKLIST DE ONBOARDING (SÓ APARECE ATÉ CONCLUIR) */}
+      {showOnboarding && (
+        <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
+          <div className="text-xs font-bold uppercase tracking-wide text-emerald-800">
+            Configure seu Radar em 3 passos rápidos
+          </div>
+          <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-xs">
+              {rules.length > 0 ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+              ) : (
+                <Circle className="h-4 w-4 shrink-0 text-slate-300" />
+              )}
+              <span>1. Criar sua primeira regra de alerta</span>
+            </div>
+            <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-xs">
+              {profile.telegram_chat_id ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+              ) : (
+                <Circle className="h-4 w-4 shrink-0 text-slate-300" />
+              )}
+              <span>2. Conectar seu Telegram em 1 clique</span>
+            </div>
+            <div className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-xs">
+              {deliveries.length > 0 ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+              ) : (
+                <Circle className="h-4 w-4 shrink-0 text-slate-300" />
+              )}
+              <span>3. Receber e favoritar editais</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CARDS DE KPI */}
+      <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Volume Capturado</span>
+            <TrendingUp className="h-4 w-4 text-emerald-600" />
+          </div>
+          <div className="mt-2 text-xl font-extrabold text-slate-900">
+            {kpis.totalOpportunityValue > 0 ? formatCompactBRL(kpis.totalOpportunityValue) : "R$ 0"}
+          </div>
+          <div className="mt-0.5 text-[11px] text-slate-500">em oportunidades ativas</div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Editais Capturados</span>
+            <Bell className="h-4 w-4 text-emerald-600" />
+          </div>
+          <div className="mt-2 text-xl font-extrabold text-slate-900">{kpis.totalCaptured}</div>
+          <div className="mt-0.5 text-[11px] text-slate-500">
+            {kpis.savedCount} marcado(s) como favorito ⭐
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Alertas Ativos</span>
+            <Flame className="h-4 w-4 text-amber-500" />
+          </div>
+          <div className="mt-2 text-xl font-extrabold text-slate-900">
+            {kpis.activeRulesCount}
+            <span className="text-sm font-medium text-slate-400">/{limits.maxRules}</span>
+          </div>
+          <div className="mt-0.5 text-[11px] text-slate-500">monitorando PNCP a cada 4h</div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Canal Telegram</span>
+            <Send className="h-4 w-4 text-sky-500" />
+          </div>
+          <div className="mt-2 text-xl font-extrabold text-slate-900">
+            {profile.telegram_chat_id ? "Conectado" : "Pendente"}
+          </div>
+          <div className="mt-0.5 text-[11px] text-slate-500">
+            {profile.telegram_username ? `@${profile.telegram_username}` : "Vincule abaixo"}
+          </div>
+        </div>
+      </div>
+
       {/* CARTÃO DE TELEGRAM + UPGRADE */}
-      <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-2">
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* TELEGRAM */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 text-sky-600">
@@ -269,7 +560,7 @@ export function DashboardClient({
         {/* UPGRADE PIX */}
         <div
           id="upgrade"
-          className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-slate-900 to-slate-800 p-5 text-white shadow-sm"
+          className="rounded-2xl border border-emerald-200 bg-gradient-to-br from-slate-900 to-slate-800 p-5 text-white shadow-xs"
         >
           <div className="flex items-center gap-2 text-emerald-400">
             <Crown className="h-5 w-5" />
@@ -279,7 +570,7 @@ export function DashboardClient({
           </div>
           <p className="mt-2 text-sm text-slate-300">
             Alertas instantâneos no Telegram, até 10 regras, 15 palavras-chave por regra, todos os
-            27 estados e filtro por valor estimado.
+            27 estados + filtro por valor estimado.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <CheckoutButton
@@ -297,7 +588,7 @@ export function DashboardClient({
       </div>
 
       {/* ABAS */}
-      <div className="mt-8 flex gap-2 border-b border-slate-200">
+      <div className="mt-8 flex flex-wrap gap-2 border-b border-slate-200">
         <button
           type="button"
           onClick={() => setTab("alerts")}
@@ -318,7 +609,7 @@ export function DashboardClient({
               : "border-transparent text-slate-500 hover:text-slate-900"
           }`}
         >
-          Editais Capturados ({deliveries.length})
+          Editais Capturados ({kpis.totalCaptured})
         </button>
         <button
           type="button"
@@ -338,13 +629,55 @@ export function DashboardClient({
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* FORMULÁRIO */}
           <form
-            onSubmit={handleCreateRule}
-            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5"
+            onSubmit={handleSaveRule}
+            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5"
           >
-            <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <Plus className="h-4 w-4 text-emerald-600" />
-              Novo Alerta de Licitações
-            </h3>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
+                {editingRuleId ? (
+                  <>
+                    <Pencil className="h-4 w-4 text-emerald-600" />
+                    Editar Alerta
+                  </>
+                ) : (
+                  <>
+                    <Plus className="h-4 w-4 text-emerald-600" />
+                    Novo Alerta de Licitações
+                  </>
+                )}
+              </h3>
+              {editingRuleId && (
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="text-xs font-semibold text-slate-500 hover:text-slate-800"
+                >
+                  Cancelar edição
+                </button>
+              )}
+            </div>
+
+            {/* MODELOS PRONTOS EM 1 CLIQUE */}
+            {!editingRuleId && (
+              <div>
+                <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  Modelos prontos (preenche em 1 clique):
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {ALERT_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => applyPreset(preset.id)}
+                      className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800"
+                    >
+                      <span>{preset.icon}</span>
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">
@@ -382,7 +715,7 @@ export function DashboardClient({
                 type="text"
                 value={negativeText}
                 onChange={(e) => setNegativeText(e.target.value)}
-                placeholder="Ex: locação, manutenção"
+                placeholder="Ex: locação, veicular"
                 className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
               />
             </div>
@@ -410,6 +743,19 @@ export function DashboardClient({
                   );
                 })}
               </div>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
+                Municípios específicos (opcional — vazio = todo o estado)
+              </label>
+              <input
+                type="text"
+                value={municipiosText}
+                onChange={(e) => setMunicipiosText(e.target.value)}
+                placeholder="Ex: São Paulo, Campinas, Santo André"
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+              />
             </div>
 
             <div>
@@ -474,14 +820,70 @@ export function DashboardClient({
               </div>
             )}
 
-            <button
-              type="submit"
-              disabled={savingRule}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
-            >
-              {savingRule ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />}
-              Salvar Regra de Alerta
-            </button>
+            {/* RESULTADO DO TESTE INSTANTÂNEO */}
+            {testResult && (
+              <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-3.5 text-xs">
+                <div className="flex items-center justify-between font-bold text-sky-900">
+                  <span>
+                    🧪 {testResult.totalCompativel} edital(is) compatível(is) nos últimos 5 dias
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setTestResult(null)}
+                    className="text-sky-600 hover:text-sky-900"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <p className="mt-0.5 text-[11px] text-sky-700">
+                  Analisados {testResult.totalAnalisado} editais recentes do PNCP.
+                </p>
+                {testResult.sample.length > 0 && (
+                  <ul className="mt-2 space-y-1.5">
+                    {testResult.sample.slice(0, 3).map((e) => (
+                      <li
+                        key={e.numero_controle_pncp}
+                        className="rounded-lg bg-white p-2 text-[11px] text-slate-700 shadow-2xs"
+                      >
+                        <div className="font-bold text-slate-900">
+                          {e.orgao_nome} ({e.municipio ? `${e.municipio}/${e.uf}` : e.uf})
+                        </div>
+                        <div className="line-clamp-1 text-slate-600">{e.objeto_compra}</div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={handleTestRule}
+                disabled={testingRule}
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+              >
+                {testingRule ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <FlaskConical className="h-4 w-4 text-sky-600" />
+                )}
+                Testar Regra Agora
+              </button>
+
+              <button
+                type="submit"
+                disabled={savingRule}
+                className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+              >
+                {savingRule ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Bell className="h-4 w-4" />
+                )}
+                {editingRuleId ? "Atualizar Alerta" : "Salvar Regra"}
+              </button>
+            </div>
           </form>
 
           {/* LISTA DE REGRAS */}
@@ -493,15 +895,19 @@ export function DashboardClient({
                   Você ainda não criou nenhum alerta
                 </h3>
                 <p className="mt-1 text-xs text-slate-500">
-                  Use o formulário ao lado para cadastrar suas palavras-chave e começar a monitorar
-                  o PNCP automaticamente.
+                  Clique em um dos modelos prontos ao lado para preencher automaticamente ou digite
+                  suas palavras-chave.
                 </p>
               </div>
             ) : (
               rules.map((rule) => (
                 <div
                   key={rule.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                  className={`rounded-2xl border bg-white p-5 shadow-xs transition ${
+                    editingRuleId === rule.id
+                      ? "border-emerald-500 ring-2 ring-emerald-500/20"
+                      : "border-slate-200"
+                  }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -527,12 +933,29 @@ export function DashboardClient({
                             {kw}
                           </span>
                         ))}
+                        {rule.negative_keywords.map((neg) => (
+                          <span
+                            key={neg}
+                            className="rounded-md bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700"
+                          >
+                            -{neg}
+                          </span>
+                        ))}
                         {rule.ufs.map((uf) => (
                           <span
                             key={uf}
                             className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700"
                           >
                             {uf}
+                          </span>
+                        ))}
+                        {(rule.municipios ?? []).map((city) => (
+                          <span
+                            key={city}
+                            className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-800"
+                          >
+                            <MapPin className="h-3 w-3" />
+                            {city}
                           </span>
                         ))}
                       </div>
@@ -545,11 +968,20 @@ export function DashboardClient({
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => startEditRule(rule)}
+                        className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                        title="Editar regra"
+                        aria-label="Editar regra"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
                       <button
                         type="button"
                         onClick={() => handleToggleRule(rule)}
-                        className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                       >
                         {rule.is_active ? "Pausar" : "Ativar"}
                       </button>
@@ -557,6 +989,7 @@ export function DashboardClient({
                         type="button"
                         onClick={() => handleDeleteRule(rule.id)}
                         className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                        title="Excluir regra"
                         aria-label="Excluir regra"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -570,37 +1003,116 @@ export function DashboardClient({
         </div>
       )}
 
-      {/* CONTEÚDO: FEED DE EDITAIS CAPTURADOS */}
+      {/* CONTEÚDO: MINI-CRM DE EDITAIS CAPTURADOS */}
       {tab === "feed" && (
-        <div className="mt-6 space-y-3">
-          {deliveries.length === 0 ? (
+        <div className="mt-6 space-y-4">
+          {/* BARRA DE FILTROS DO MINI-CRM */}
+          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setFeedFilter("active")}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  feedFilter === "active"
+                    ? "bg-slate-900 text-white"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
+              >
+                Todos ({kpis.totalCaptured})
+              </button>
+              <button
+                type="button"
+                onClick={() => setFeedFilter("saved")}
+                className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  feedFilter === "saved"
+                    ? "bg-amber-500 text-slate-950"
+                    : "bg-amber-50 text-amber-800 hover:bg-amber-100"
+                }`}
+              >
+                <Star className="h-3.5 w-3.5" />
+                Salvos ({kpis.savedCount})
+              </button>
+              <button
+                type="button"
+                onClick={() => setFeedFilter("urgent")}
+                className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  feedFilter === "urgent"
+                    ? "bg-red-600 text-white"
+                    : "bg-red-50 text-red-700 hover:bg-red-100"
+                }`}
+              >
+                <Flame className="h-3.5 w-3.5" />
+                Encerram em breve
+              </button>
+              <button
+                type="button"
+                onClick={() => setFeedFilter("dismissed")}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  feedFilter === "dismissed"
+                    ? "bg-slate-700 text-white"
+                    : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                }`}
+              >
+                Descartados
+              </button>
+            </div>
+
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <input
+                type="text"
+                value={feedSearch}
+                onChange={(e) => setFeedSearch(e.target.value)}
+                placeholder="Filtrar órgão, cidade ou objeto..."
+                className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-xs focus:border-emerald-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          {crmNotice && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
+              {crmNotice}
+            </div>
+          )}
+
+          {filteredDeliveries.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
-              Nenhum edital capturado ainda. Assim que o robô rodar (a cada 4h), todos os editais
-              compatíveis com seus alertas aparecerão aqui.
+              Nenhum edital encontrado neste filtro.
             </div>
           ) : (
-            deliveries.map((item) => {
+            filteredDeliveries.map((item) => {
               const edital = item.editais;
               if (!edital) return null;
+              const status = item.status ?? "new";
+              const isSaved = status === "saved";
+              const isDismissed = status === "dismissed";
+
               return (
                 <div
                   key={item.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                  className={`rounded-2xl border bg-white p-5 shadow-xs transition ${
+                    isSaved ? "border-amber-300 ring-1 ring-amber-200" : "border-slate-200"
+                  }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-800">
-                      {edital.modalidade_nome}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-md bg-emerald-100 px-2 py-0.5 font-semibold text-emerald-800">
+                        {edital.modalidade_nome}
+                      </span>
+                      <DeadlineBadge isoDate={edital.data_encerramento_proposta} />
+                    </div>
                     <span className="text-slate-500">
                       {edital.municipio ? `${edital.municipio}/${edital.uf}` : edital.uf} •
                       Publicado em {formatDateBR(edital.data_publicacao)}
                     </span>
                   </div>
-                  <h4 className="mt-2 text-base font-bold text-slate-900">{edital.orgao_nome}</h4>
+
+                  <h4 className="mt-2.5 text-base font-bold text-slate-900">{edital.orgao_nome}</h4>
                   <p className="mt-1 text-sm text-slate-600">{edital.objeto_compra}</p>
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-slate-900">
+                      <span className="text-sm font-extrabold text-slate-900">
                         {formatCurrencyBRL(edital.valor_estimado)}
                       </span>
                       {item.matched_keywords.map((kw) => (
@@ -612,15 +1124,63 @@ export function DashboardClient({
                         </span>
                       ))}
                     </div>
-                    <a
-                      href={edital.link_pncp}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
-                    >
-                      Abrir Edital no PNCP
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleUpdateDeliveryStatus(item.id, isSaved ? "new" : "saved")
+                        }
+                        className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                          isSaved
+                            ? "border-amber-300 bg-amber-50 text-amber-800"
+                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                        }`}
+                      >
+                        <Star className={`h-3.5 w-3.5 ${isSaved ? "fill-amber-400 text-amber-500" : ""}`} />
+                        {isSaved ? "Salvo" : "Salvar"}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleUpdateDeliveryStatus(item.id, isDismissed ? "new" : "dismissed")
+                        }
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-800"
+                      >
+                        {isDismissed ? (
+                          <>
+                            <RotateCcw className="h-3.5 w-3.5" />
+                            Restaurar
+                          </>
+                        ) : (
+                          <>
+                            <X className="h-3.5 w-3.5" />
+                            Descartar
+                          </>
+                        )}
+                      </button>
+
+                      <a
+                        href={buildWhatsappShareUrl(edital)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700"
+                      >
+                        <Share2 className="h-3.5 w-3.5" />
+                        WhatsApp
+                      </a>
+
+                      <a
+                        href={edital.link_pncp}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                      >
+                        Abrir Edital
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
                   </div>
                 </div>
               );

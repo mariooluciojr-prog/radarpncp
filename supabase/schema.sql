@@ -30,6 +30,7 @@ create table if not exists public.alert_rules (
   keywords text[] not null default '{}',
   negative_keywords text[] not null default '{}',
   ufs text[] not null default '{}',
+  municipios text[] not null default '{}',
   modalidades integer[] not null default '{6,8}', -- 6 = Pregão Eletrônico, 8 = Dispensa
   min_value numeric(14, 2),
   max_value numeric(14, 2),
@@ -79,6 +80,7 @@ create table if not exists public.alert_deliveries (
   numero_controle_pncp text not null references public.editais (numero_controle_pncp) on delete cascade,
   channel text not null check (channel in ('telegram', 'email', 'dashboard')),
   matched_keywords text[] not null default '{}',
+  status text not null default 'new' check (status in ('new', 'saved', 'dismissed')),
   sent_at timestamptz not null default now(),
   unique (user_id, numero_controle_pncp, channel)
 );
@@ -209,6 +211,12 @@ drop policy if exists "alert_deliveries_select_own" on public.alert_deliveries;
 create policy "alert_deliveries_select_own"
   on public.alert_deliveries for select
   using (auth.uid() = user_id);
+
+drop policy if exists "alert_deliveries_update_own" on public.alert_deliveries;
+create policy "alert_deliveries_update_own"
+  on public.alert_deliveries for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
 
 -- Payments: usuário visualiza apenas os próprios pagamentos
 drop policy if exists "payments_select_own" on public.payments;
