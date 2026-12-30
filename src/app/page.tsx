@@ -178,15 +178,16 @@ export default async function HomePage() {
           <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-xl">
               <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B3B2E]">
-                Teste imediato, sem cadastro
+                Teste por CNPJ ou palavra-chave, sem cadastro
               </span>
               <h2 className="font-editorial mt-2 text-3xl font-medium tracking-tight text-[#111315] sm:text-4xl">
                 Consulte editais publicados agora mesmo no PNCP.
               </h2>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-[#525961]">
-              Filtre por palavra-chave, estado, modalidade ou valor estimado e ordene pelos prazos
-              que encerram primeiro.
+              Digite seu CNPJ para buscar automaticamente pelos seus CNAEs, ou abra o{" "}
+              <strong className="text-[#111315]">Raio-X</strong> para ver itens, PDFs e selo
+              Exclusivo ME/EPP.
             </p>
           </div>
 
@@ -225,12 +226,12 @@ export default async function HomePage() {
                   <span className="font-mono text-xs font-semibold text-[#0B3B2E]">01</span>
                   <div className="flex-1">
                     <h3 className="font-editorial text-2xl font-medium text-[#111315]">
-                      Filtros cirúrgicos sem ruído de outros ramos
+                      Configuração em 10 segundos pelo CNPJ + filtros cirúrgicos
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-[#525961]">
-                      Combine termos positivos, <strong>palavras negativas</strong>, estados,
-                      municípios exatos, modalidade e valor mínimo/máximo. Use modelos prontos de
-                      nicho em 1 clique ou edite regras quando precisar.
+                      Digite seu CNPJ para puxarmos automaticamente seus CNAEs e cidade/estado, ou
+                      combine termos positivos, <strong>palavras negativas</strong>, modalidade e
+                      valor mínimo/máximo.
                     </p>
                     <div className="mt-4 flex flex-wrap gap-2 font-mono text-[11px]">
                       <span className="rounded border border-[#C6DFD4] bg-[#EFF7F3] px-2 py-0.5 text-[#0B3B2E]">
@@ -274,12 +275,12 @@ export default async function HomePage() {
                   <span className="font-mono text-xs font-semibold text-[#0B3B2E]">03</span>
                   <div className="flex-1">
                     <h3 className="font-editorial text-2xl font-medium text-[#111315]">
-                      Mini-CRM de triagem e urgência de prazo
+                      Raio-X de Itens, Selo Exclusivo ME/EPP e Mini-CRM
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-[#525961]">
-                      No painel, acompanhe o volume total em R$ das oportunidades capturadas,
-                      favorite os editais que vai disputar, descarte ruído e envie o resumo pronto
-                      para o seu sócio ou consultor no WhatsApp com 1 clique.
+                      Sem sair do RadarPNCP, abra o <strong>Raio-X do Edital</strong> para ver todos
+                      os itens, valores unitários, PDFs oficiais, selo de{" "}
+                      <strong>Exclusividade ME/EPP (LC 123/2006)</strong> e checklist de certidões.
                     </p>
                   </div>
                 </div>

@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
   Bell,
+  Building2,
   CheckCircle2,
   Circle,
   Crown,
@@ -17,6 +18,7 @@ import {
   Pencil,
   Plus,
   RotateCcw,
+  ScanSearch,
   Search,
   Send,
   Share2,
@@ -26,7 +28,9 @@ import {
 } from "lucide-react";
 import { CheckoutButton } from "@/components/CheckoutButton";
 import { DeadlineBadge } from "@/components/DeadlineBadge";
+import { EditalRaioXModal } from "@/components/EditalRaioXModal";
 import { LiveSearchPreview } from "@/components/LiveSearchPreview";
+import type { CnpjProfile } from "@/lib/cnpj";
 import {
   ALERT_PRESETS,
   BRAZILIAN_UFS,
@@ -88,6 +92,39 @@ export function DashboardClient({
   // Teste instantâneo de regra
   const [testingRule, setTestingRule] = useState(false);
   const [testResult, setTestResult] = useState<TestRuleResult | null>(null);
+
+  // Preenchimento automático por CNPJ
+  const [cnpjQuickInput, setCnpjQuickInput] = useState("");
+  const [cnpjQuickLoading, setCnpjQuickLoading] = useState(false);
+  const [cnpjAppliedNote, setCnpjAppliedNote] = useState<string | null>(null);
+
+  // Modal de Raio-X do edital no Mini-CRM
+  const [raioxEdital, setRaioxEdital] = useState<Edital | null>(null);
+
+  // Se o usuário veio da busca por CNPJ na Home e ainda não tem regras, pré-preenche automaticamente
+  useEffect(() => {
+    if (initialRules.length > 0) return;
+    try {
+      const raw = localStorage.getItem("radarpncp_cnpj_draft");
+      if (!raw) return;
+      const draft = JSON.parse(raw) as {
+        name?: string;
+        keywords?: string[];
+        uf?: string;
+        municipio?: string;
+      };
+      if (draft.name) setName(draft.name);
+      if (Array.isArray(draft.keywords) && draft.keywords.length > 0) {
+        setKeywordsText(draft.keywords.slice(0, limits.maxKeywordsPerRule).join(", "));
+      }
+      if (draft.uf && draft.uf.length === 2) setSelectedUfs([draft.uf]);
+      if (draft.municipio) setMunicipiosText(draft.municipio);
+      setCnpjAppliedNote("Sugestão carregada automaticamente do CNPJ consultado na página inicial.");
+      localStorage.removeItem("radarpncp_cnpj_draft");
+    } catch {
+      // Ignora erro de storage
+    }
+  }, [initialRules.length, limits.maxKeywordsPerRule]);
 
   // Filtros do Mini-CRM de editais
   const [feedFilter, setFeedFilter] = useState<"active" | "saved" | "urgent" | "dismissed">(
@@ -174,8 +211,42 @@ export function DashboardClient({
     setName(preset.name);
     setKeywordsText(preset.keywords.slice(0, limits.maxKeywordsPerRule).join(", "));
     setNegativeText(preset.negativeKeywords.join(", "));
+    setCnpjAppliedNote(null);
     setFormError(null);
     setTestResult(null);
+  }
+
+  async function handleFillByCnpj() {
+    const digits = cnpjQuickInput.replace(/\D/g, "");
+    if (digits.length !== 14) {
+      setFormError("Digite os 14 dígitos do CNPJ para preencher automaticamente.");
+      return;
+    }
+
+    setCnpjQuickLoading(true);
+    setFormError(null);
+    setCnpjAppliedNote(null);
+
+    try {
+      const res = await fetch(`/api/cnpj/${digits}`);
+      const data = (await res.json()) as { profile?: CnpjProfile; error?: string };
+      if (!res.ok || !data.profile) {
+        throw new Error(data.error ?? "Não foi possível consultar este CNPJ.");
+      }
+
+      const prof = data.profile;
+      setName(prof.suggestedRuleName);
+      setKeywordsText(prof.suggestedKeywords.slice(0, limits.maxKeywordsPerRule).join(", "));
+      if (prof.uf) setSelectedUfs([prof.uf]);
+      setMunicipiosText(prof.municipio || "");
+      setCnpjAppliedNote(
+        `${prof.nomeFantasia || prof.razaoSocial} (${prof.porte}) — CNAE: ${prof.cnaePrincipal.descricao}`
+      );
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Erro ao consultar CNPJ.");
+    } finally {
+      setCnpjQuickLoading(false);
+    }
   }
 
   function startEditRule(rule: AlertRule) {
@@ -656,6 +727,38 @@ export function DashboardClient({
               )}
             </div>
 
+            {/* PREENCHIMENTO AUTOMÁTICO PELO CNPJ */}
+            {!editingRuleId && (
+              <div className="rounded-md border border-[#C6DFD4] bg-[#EFF7F3] p-3">
+                <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#0B3B2E]">
+                  <Building2 className="h-3.5 w-3.5" />
+                  Preencher pelo CNPJ (puxa CNAE + Cidade/UF)
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={cnpjQuickInput}
+                    onChange={(e) => setCnpjQuickInput(e.target.value)}
+                    placeholder="00.000.000/0001-00"
+                    className="w-full rounded border border-[#C6DFD4] bg-white px-2.5 py-1.5 font-mono text-xs text-[#111315] focus:border-[#0B3B2E] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleFillByCnpj}
+                    disabled={cnpjQuickLoading}
+                    className="inline-flex shrink-0 items-center gap-1 rounded bg-[#0B3B2E] px-3 py-1.5 text-xs font-semibold text-[#FAFAF7] transition-colors hover:bg-[#0E4F3D] disabled:opacity-60"
+                  >
+                    {cnpjQuickLoading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                    Puxar CNAE
+                  </button>
+                </div>
+                {cnpjAppliedNote && (
+                  <p className="mt-2 text-[11px] leading-snug text-[#0B3B2E]">{cnpjAppliedNote}</p>
+                )}
+              </div>
+            )}
+
             {/* MODELOS PRONTOS EM 1 CLIQUE */}
             {!editingRuleId && (
               <div>
@@ -1130,6 +1233,15 @@ export function DashboardClient({
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
+                          onClick={() => setRaioxEdital(edital)}
+                          className="inline-flex items-center gap-1 rounded border border-[#0B3B2E] bg-[#EFF7F3] px-2.5 py-1.5 text-xs font-semibold text-[#0B3B2E] transition-colors hover:bg-[#0B3B2E] hover:text-[#FAFAF7]"
+                        >
+                          <ScanSearch className="h-3.5 w-3.5" />
+                          Raio-X
+                        </button>
+
+                        <button
+                          type="button"
                           onClick={() =>
                             handleUpdateDeliveryStatus(item.id, isSaved ? "new" : "saved")
                           }
@@ -1200,6 +1312,9 @@ export function DashboardClient({
           <LiveSearchPreview autoLoad={false} />
         </div>
       )}
+
+      {/* GAVETA DE RAIO-X DO EDITAL */}
+      <EditalRaioXModal edital={raioxEdital} onClose={() => setRaioxEdital(null)} />
     </div>
   );
 }

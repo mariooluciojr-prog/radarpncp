@@ -200,3 +200,174 @@ export async function fetchRecentEditaisBatch(params: {
     (a, b) => new Date(b.data_publicacao).getTime() - new Date(a.data_publicacao).getTime()
   );
 }
+
+export interface PncpPurchaseCoords {
+  cnpj: string;
+  ano: number;
+  sequencial: number;
+}
+
+/**
+ * Extrai (cnpj, ano, sequencial) de um link PNCP ou do numero_controle_pncp.
+ */
+export function parsePncpPurchaseCoords(
+  linkPncp?: string | null,
+  numeroControlePncp?: string | null
+): PncpPurchaseCoords | null {
+  if (linkPncp) {
+    const match = linkPncp.match(/\/editais\/(\d{14})\/(\d{4})\/(\d+)/);
+    if (match) {
+      return {
+        cnpj: match[1],
+        ano: Number(match[2]),
+        sequencial: Number(match[3]),
+      };
+    }
+  }
+
+  if (numeroControlePncp) {
+    const match = numeroControlePncp.match(/^(\d{14})-\d+-0*(\d+)\/(\d{4})$/);
+    if (match) {
+      return {
+        cnpj: match[1],
+        ano: Number(match[3]),
+        sequencial: Number(match[2]),
+      };
+    }
+  }
+
+  return null;
+}
+
+export interface PncpEditalItem {
+  numeroItem: number;
+  descricao: string;
+  quantidade: number | null;
+  unidadeMedida: string | null;
+  valorUnitarioEstimado: number | null;
+  valorTotal: number | null;
+  tipoBeneficioNome: string | null;
+  isMeEppExclusive: boolean;
+  isMeEppQuota: boolean;
+  orcamentoSigiloso: boolean;
+}
+
+export interface PncpEditalArquivo {
+  sequencialDocumento: number;
+  titulo: string;
+  tipoDocumentoNome: string;
+  downloadUrl: string;
+}
+
+export interface PncpEditalDetails {
+  coords: PncpPurchaseCoords;
+  items: PncpEditalItem[];
+  files: PncpEditalArquivo[];
+  summary: {
+    totalItems: number;
+    hasMeEppExclusive: boolean;
+    hasMeEppQuota: boolean;
+    exclusiveItemsCount: number;
+  };
+}
+
+interface RawPncpItemDetail {
+  numeroItem?: number;
+  descricao?: string;
+  materialOuServicoNome?: string;
+  quantidade?: number | null;
+  unidadeMedida?: string | null;
+  valorUnitarioEstimado?: number | null;
+  valorTotal?: number | null;
+  tipoBeneficioId?: number | null;
+  tipoBeneficioNome?: string | null;
+  orcamentoSigiloso?: boolean;
+}
+
+interface RawPncpArquivo {
+  sequencialDocumento?: number;
+  titulo?: string;
+  tipoDocumentoNome?: string;
+  url?: string | null;
+}
+
+/**
+ * Consulta diretamente na API pública do PNCP os itens (com flag ME/EPP) e os arquivos/PDFs do edital.
+ */
+export async function fetchPncpEditalDetails(
+  coords: PncpPurchaseCoords
+): Promise<PncpEditalDetails> {
+  const base = `https://pncp.gov.br/api/pncp/v1/orgaos/${coords.cnpj}/compras/${coords.ano}/${coords.sequencial}`;
+  const headers = {
+    Accept: "application/json",
+    "User-Agent": "RadarPNCP/1.0 (+https://radarpncp-xi.vercel.app)",
+  };
+
+  const fetchWithTimeout = async (url: string) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const res = await fetch(url, { headers, signal: controller.signal, next: { revalidate: 3600 } });
+      if (!res.ok || res.status === 204) return [];
+      const data = (await res.json()) as unknown;
+      return Array.isArray(data) ? data : [];
+    } catch {
+      return [];
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  const [rawItems, rawFiles] = await Promise.all([
+    fetchWithTimeout(`${base}/itens?pagina=1&tamanhoPagina=50`),
+    fetchWithTimeout(`${base}/arquivos?pagina=1&tamanhoPagina=20`),
+  ]);
+
+  const items: PncpEditalItem[] = (rawItems as RawPncpItemDetail[])
+    .filter((i) => typeof i.numeroItem === "number" || Boolean(i.descricao))
+    .map((i, idx) => {
+      const benefitName = i.tipoBeneficioNome ?? null;
+      const benefitNorm = (benefitName ?? "").toLowerCase();
+      const isMeEppExclusive =
+        i.tipoBeneficioId === 1 || benefitNorm.includes("exclusiv");
+      const isMeEppQuota =
+        i.tipoBeneficioId === 3 || benefitNorm.includes("cota");
+
+      return {
+        numeroItem: i.numeroItem ?? idx + 1,
+        descricao: (i.descricao ?? i.materialOuServicoNome ?? "Item sem descrição").trim(),
+        quantidade: typeof i.quantidade === "number" ? i.quantidade : null,
+        unidadeMedida: i.unidadeMedida ?? null,
+        valorUnitarioEstimado:
+          typeof i.valorUnitarioEstimado === "number" ? i.valorUnitarioEstimado : null,
+        valorTotal: typeof i.valorTotal === "number" ? i.valorTotal : null,
+        tipoBeneficioNome: benefitName,
+        isMeEppExclusive,
+        isMeEppQuota,
+        orcamentoSigiloso: Boolean(i.orcamentoSigiloso),
+      };
+    });
+
+  const files: PncpEditalArquivo[] = (rawFiles as RawPncpArquivo[])
+    .filter((f) => typeof f.sequencialDocumento === "number")
+    .map((f) => ({
+      sequencialDocumento: f.sequencialDocumento!,
+      titulo: (f.titulo ?? f.tipoDocumentoNome ?? "Documento do Edital").trim(),
+      tipoDocumentoNome: f.tipoDocumentoNome ?? "Anexo",
+      downloadUrl: f.url || `${base}/arquivos/${f.sequencialDocumento}`,
+    }));
+
+  const exclusiveItemsCount = items.filter((i) => i.isMeEppExclusive).length;
+
+  return {
+    coords,
+    items,
+    files,
+    summary: {
+      totalItems: items.length,
+      hasMeEppExclusive: exclusiveItemsCount > 0,
+      hasMeEppQuota: items.some((i) => i.isMeEppQuota),
+      exclusiveItemsCount,
+    },
+  };
+}
