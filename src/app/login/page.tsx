@@ -12,7 +12,7 @@ function LoginForm() {
   const router = useRouter();
   const initialMode = searchParams.get("mode") === "signup" ? "signup" : "login";
 
-  const [mode, setMode] = useState<"login" | "signup">(initialMode);
+  const [mode, setMode] = useState<"login" | "signup" | "forgot">(initialMode);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,7 +30,17 @@ function LoginForm() {
     try {
       const supabase = createClient();
 
-      if (mode === "signup") {
+      if (mode === "forgot") {
+        const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+        });
+
+        if (resetError) throw resetError;
+
+        setMessage(
+          "Enviamos um link de recuperação para o seu e-mail! Confira também a pasta de spam e clique no link para criar uma nova senha."
+        );
+      } else if (mode === "signup") {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email,
           password,
@@ -83,48 +93,56 @@ function LoginForm() {
             <BrandLogo theme="dark" />
           </Link>
           <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-white">
-            {mode === "signup" ? "Crie sua conta grátis" : "Acesse seu painel"}
+            {mode === "signup"
+              ? "Crie sua conta grátis"
+              : mode === "forgot"
+                ? "Recuperar senha"
+                : "Acesse seu painel"}
           </h1>
           <p className="mt-1.5 text-sm text-slate-400">
             {mode === "signup"
               ? "Configure seu primeiro alerta de licitações em menos de 1 minuto."
-              : "Gerencie seus alertas do PNCP e conexões do Telegram."}
+              : mode === "forgot"
+                ? "Informe seu e-mail cadastrado para receber o link de redefinição."
+                : "Gerencie seus alertas do PNCP e conexões do Telegram."}
           </p>
         </div>
 
         {/* Seletor Entrar / Criar Conta */}
-        <div className="mb-6 grid grid-cols-2 rounded-xl border border-white/10 bg-slate-950/70 p-1 text-sm font-semibold">
-          <button
-            type="button"
-            onClick={() => {
-              setMode("login");
-              setError(null);
-              setMessage(null);
-            }}
-            className={`rounded-lg py-2 transition ${
-              mode === "login"
-                ? "bg-emerald-500 text-slate-950 shadow-sm"
-                : "text-slate-400 hover:text-white"
-            }`}
-          >
-            Entrar
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode("signup");
-              setError(null);
-              setMessage(null);
-            }}
-            className={`rounded-lg py-2 transition ${
-              mode === "signup"
-                ? "bg-emerald-500 text-slate-950 shadow-sm"
-                : "text-slate-400 hover:text-white"
-            }`}
-          >
-            Criar Conta
-          </button>
-        </div>
+        {mode !== "forgot" && (
+          <div className="mb-6 grid grid-cols-2 rounded-xl border border-white/10 bg-slate-950/70 p-1 text-sm font-semibold">
+            <button
+              type="button"
+              onClick={() => {
+                setMode("login");
+                setError(null);
+                setMessage(null);
+              }}
+              className={`rounded-lg py-2 transition ${
+                mode === "login"
+                  ? "bg-emerald-500 text-slate-950 shadow-sm"
+                  : "text-slate-400 hover:text-white"
+              }`}
+            >
+              Entrar
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("signup");
+                setError(null);
+                setMessage(null);
+              }}
+              className={`rounded-lg py-2 transition ${
+                mode === "signup"
+                  ? "bg-emerald-500 text-slate-950 shadow-sm"
+                  : "text-slate-400 hover:text-white"
+              }`}
+            >
+              Criar Conta
+            </button>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === "signup" && (
@@ -155,28 +173,45 @@ function LoginForm() {
             />
           </div>
 
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-300">Senha</label>
-            <div className="relative">
-              <input
-                type={showPassword ? "text" : "password"}
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Mínimo 6 caracteres"
-                className="w-full rounded-xl border border-white/10 bg-slate-950/70 py-2.5 pl-3.5 pr-10 text-sm text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-3 top-2.5 text-slate-400 transition hover:text-slate-200"
-                aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
+          {mode !== "forgot" && (
+            <div>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label className="block text-xs font-semibold text-slate-300">Senha</label>
+                {mode === "login" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("forgot");
+                      setError(null);
+                      setMessage(null);
+                    }}
+                    className="text-xs font-medium text-emerald-400 transition hover:text-emerald-300 hover:underline"
+                  >
+                    Esqueci minha senha
+                  </button>
+                )}
+              </div>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={6}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Mínimo 6 caracteres"
+                  className="w-full rounded-xl border border-white/10 bg-slate-950/70 py-2.5 pl-3.5 pr-10 text-sm text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-2.5 text-slate-400 transition hover:text-slate-200"
+                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           {error && (
             <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
@@ -197,8 +232,26 @@ function LoginForm() {
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400 disabled:opacity-60"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {mode === "signup" ? "Criar Conta Grátis" : "Entrar no Painel"}
+            {mode === "signup"
+              ? "Criar Conta Grátis"
+              : mode === "forgot"
+                ? "Enviar Link de Recuperação"
+                : "Entrar no Painel"}
           </button>
+
+          {mode === "forgot" && (
+            <button
+              type="button"
+              onClick={() => {
+                setMode("login");
+                setError(null);
+                setMessage(null);
+              }}
+              className="w-full py-1 text-center text-xs font-medium text-slate-400 transition hover:text-white"
+            >
+              ← Voltar para Entrar
+            </button>
+          )}
         </form>
 
         <div className="mt-6 flex items-center justify-center gap-1.5 border-t border-white/10 pt-5 text-[11px] text-slate-400">
