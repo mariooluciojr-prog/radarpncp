@@ -9,14 +9,16 @@ export function TelegramMockup() {
         className="pointer-events-none absolute -inset-6 rounded-[44px] bg-gradient-to-tr from-emerald-500/25 via-teal-400/10 to-sky-500/20 blur-3xl"
       />
 
-      {/* Badge flutuante de tempo real */}
-      <div className="absolute -left-4 top-16 z-20 hidden items-center gap-2 rounded-2xl border border-white/15 bg-slate-900/95 px-3.5 py-2 shadow-xl backdrop-blur-md sm:flex">
-        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400">
-          <BellRing className="h-3.5 w-3.5" />
-        </span>
-        <div>
-          <div className="text-[11px] font-bold text-white">+3 editais encontrados</div>
-          <div className="font-mono text-[10px] text-emerald-400">R$ 1,77 mi em oportunidades</div>
+      {/* Badge de atividade posicionado limpo acima da moldura (sem sobrepor texto) */}
+      <div className="relative z-20 mb-3 flex justify-center sm:justify-end">
+        <div className="inline-flex items-center gap-2.5 rounded-2xl border border-white/15 bg-slate-900/90 px-3.5 py-2 shadow-xl backdrop-blur-md">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400">
+            <BellRing className="h-3.5 w-3.5" />
+          </span>
+          <div>
+            <div className="text-[11px] font-bold text-white">+3 editais encontrados agora</div>
+            <div className="font-mono text-[10px] text-emerald-400">R$ 1,77 mi em oportunidades</div>
+          </div>
         </div>
       </div>
 

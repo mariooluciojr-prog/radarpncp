@@ -321,7 +321,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-              O mesmo resultado, sem pagar R$ 400/mês
+              O mesmo resultado, sem pagar caro por isso
             </h2>
             <p className="mt-3 text-base text-slate-600">
               Compare na prática o RadarPNCP com a busca manual e com suítes corporativas pesadas.
