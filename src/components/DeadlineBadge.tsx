@@ -1,4 +1,3 @@
-import { Clock } from "lucide-react";
 import { getDeadlineInfo } from "@/lib/constants";
 
 interface DeadlineBadgeProps {
@@ -6,11 +5,11 @@ interface DeadlineBadgeProps {
 }
 
 const TONE_STYLES = {
-  urgent: "border-red-200 bg-red-50 text-red-700",
-  soon: "border-amber-200 bg-amber-50 text-amber-800",
-  open: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  closed: "border-slate-200 bg-slate-100 text-slate-500 line-through",
-  unknown: "border-slate-200 bg-slate-50 text-slate-500",
+  urgent: "border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]",
+  soon: "border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]",
+  open: "border-[#C6DFD4] bg-[#EFF7F3] text-[#0B3B2E]",
+  closed: "border-[#E2E0D8] bg-[#F6F5F0] text-[#6B7280] line-through",
+  unknown: "border-[#E2E0D8] bg-[#FAFAF7] text-[#525961]",
 } as const;
 
 export function DeadlineBadge({ isoDate }: DeadlineBadgeProps) {
@@ -18,9 +17,8 @@ export function DeadlineBadge({ isoDate }: DeadlineBadgeProps) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${TONE_STYLES[info.tone]}`}
+      className={`inline-flex items-center rounded border px-2 py-0.5 font-mono text-[11px] font-medium ${TONE_STYLES[info.tone]}`}
     >
-      <Clock className="h-3 w-3" />
       {info.label}
     </span>
   );

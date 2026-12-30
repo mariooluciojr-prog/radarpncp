@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -15,40 +15,40 @@ export default async function PrivacidadePage() {
   const user = supabase ? (await supabase.auth.getUser()).data.user : null;
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <Navbar isAuthenticated={Boolean(user)} variant="dark" />
+    <div className="min-h-screen bg-[#F6F5F0] text-[#111315]">
+      <Navbar isAuthenticated={Boolean(user)} variant="light" />
 
-      <section className="relative overflow-hidden bg-[#070B14] pb-16 pt-12 text-white">
-        <div aria-hidden="true" className="bg-grid-dark pointer-events-none absolute inset-0" />
-        <div className="relative mx-auto max-w-4xl px-4 sm:px-6">
+      <section className="border-b border-[#E2E0D8] bg-[#F6F5F0] py-12">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 transition hover:text-white"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#525961] transition-colors hover:text-[#111315]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Voltar para a página inicial
           </Link>
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-300">
-            <ShieldCheck className="h-3.5 w-3.5" />
+          <div className="mt-5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B3B2E]">
             Conformidade LGPD — Lei nº 13.709/2018
           </div>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+          <h1 className="font-editorial mt-2 text-3xl font-medium tracking-tight text-[#111315] sm:text-4xl">
             Política de Privacidade
           </h1>
-          <p className="mt-2 text-sm text-slate-400">
+          <p className="mt-2 font-mono text-xs text-[#7A828A]">
             Última atualização: Dezembro de 2026
           </p>
         </div>
       </section>
 
-      <main className="relative z-10 mx-auto -mt-8 max-w-4xl px-4 pb-20 sm:px-6">
-        <article className="space-y-6 rounded-3xl border border-slate-200 bg-white p-6 text-sm leading-relaxed text-slate-700 shadow-sm sm:p-10">
+      <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+        <article className="space-y-7 rounded-lg border border-[#D8D5CB] bg-white p-7 text-sm leading-relaxed text-[#374151] sm:p-10">
           <section>
-            <h2 className="text-lg font-bold text-slate-900">1. Quais Dados Coletamos</h2>
+            <h2 className="font-editorial text-xl font-medium text-[#111315]">
+              1. Quais Dados Coletamos
+            </h2>
             <p className="mt-2">
               Coletamos apenas o mínimo necessário para operar o serviço de monitoramento:
             </p>
-            <ul className="mt-2 list-disc space-y-1 pl-5">
+            <ul className="mt-2 list-disc space-y-1.5 pl-5">
               <li>
                 <strong>Dados de conta:</strong> nome ou razão social informada e endereço de e-mail
                 para autenticação.
@@ -71,7 +71,9 @@ export default async function PrivacidadePage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-bold text-slate-900">2. Finalidade e Compartilhamento</h2>
+            <h2 className="font-editorial text-xl font-medium text-[#111315]">
+              2. Finalidade e Compartilhamento
+            </h2>
             <p className="mt-2">
               Seus dados são utilizados exclusivamente para autenticar sua conta, cruzar editais do
               PNCP com seus filtros, enviar alertas nos canais escolhidos e confirmar pagamentos
@@ -86,7 +88,9 @@ export default async function PrivacidadePage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-bold text-slate-900">3. Segurança dos Dados</h2>
+            <h2 className="font-editorial text-xl font-medium text-[#111315]">
+              3. Segurança dos Dados
+            </h2>
             <p className="mt-2">
               Toda comunicação trafega criptografada via HTTPS/TLS. No banco de dados PostgreSQL,
               aplicamos políticas estritas de <strong>Row Level Security (RLS)</strong> garantindo
@@ -95,7 +99,7 @@ export default async function PrivacidadePage() {
           </section>
 
           <section>
-            <h2 className="text-lg font-bold text-slate-900">
+            <h2 className="font-editorial text-xl font-medium text-[#111315]">
               4. Seus Direitos como Titular (LGPD)
             </h2>
             <p className="mt-2">
@@ -105,9 +109,12 @@ export default async function PrivacidadePage() {
             </p>
           </section>
 
-          <section className="border-t border-slate-100 pt-5 text-xs text-slate-500">
+          <section className="border-t border-[#ECEAE2] pt-5 text-xs text-[#525961]">
             Consulte também nossos{" "}
-            <Link href="/termos" className="font-semibold text-emerald-700 hover:underline">
+            <Link
+              href="/termos"
+              className="font-semibold text-[#0B3B2E] underline-offset-4 hover:underline"
+            >
               Termos de Uso
             </Link>
             .

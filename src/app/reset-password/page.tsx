@@ -58,116 +58,97 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#070B14] text-white">
-      <div aria-hidden="true" className="bg-grid-dark pointer-events-none absolute inset-0" />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-[440px] w-[760px] -translate-x-1/2 rounded-full bg-gradient-to-b from-emerald-500/20 via-teal-500/10 to-transparent blur-3xl"
-      />
-
-      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
+    <div className="flex min-h-screen flex-col bg-[#F6F5F0] text-[#111315]">
+      <header className="flex items-center justify-between border-b border-[#E2E0D8] bg-[#FAFAF7] px-5 py-4 sm:px-8">
         <Link
           href="/login"
-          className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 backdrop-blur-sm transition hover:border-white/20 hover:bg-white/10 hover:text-white"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[#111315] transition-colors hover:text-[#0B3B2E]"
         >
           <ArrowLeft className="h-4 w-4" />
           Voltar para o login
         </Link>
+        <Link href="/">
+          <BrandLogo theme="light" />
+        </Link>
       </header>
 
-      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 pb-16 pt-4">
-        <div className="relative w-full max-w-md">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-4 rounded-3xl bg-gradient-to-tr from-emerald-500/20 via-teal-400/10 to-sky-500/15 blur-2xl"
-          />
+      <main className="flex flex-1 flex-col items-center justify-center px-4 py-12">
+        <div className="w-full max-w-md rounded-lg border border-[#D8D5CB] bg-white p-7 shadow-[0_2px_16px_rgba(17,19,21,0.04)] sm:p-8">
+          <h1 className="font-editorial text-3xl font-medium tracking-tight text-[#111315]">
+            Definir nova senha
+          </h1>
+          <p className="mt-1.5 text-sm text-[#525961]">
+            Escolha uma nova senha segura para acessar seu painel do RadarPNCP.
+          </p>
 
-          <div className="relative rounded-3xl border border-white/10 bg-[#0C1220]/95 p-7 shadow-[0_30px_90px_-20px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:p-8">
-            <div className="mb-6 text-center">
-              <Link href="/" className="inline-flex items-center justify-center">
-                <BrandLogo theme="dark" />
-              </Link>
-              <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-white">
-                Definir nova senha
-              </h1>
-              <p className="mt-1.5 text-sm text-slate-400">
-                Escolha uma nova senha segura para acessar seu painel do RadarPNCP.
-              </p>
+          {done ? (
+            <div className="mt-6 rounded-md border border-[#C6DFD4] bg-[#EFF7F3] p-5 text-center">
+              <CheckCircle2 className="mx-auto h-7 w-7 text-[#0B3B2E]" />
+              <h2 className="mt-3 text-base font-semibold text-[#111315]">Senha atualizada</h2>
+              <p className="mt-1 text-xs text-[#525961]">Redirecionando você para o painel...</p>
             </div>
-
-            {done ? (
-              <div className="py-4 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400">
-                  <CheckCircle2 className="h-6 w-6" />
-                </div>
-                <h2 className="mt-4 text-lg font-bold text-white">Senha atualizada!</h2>
-                <p className="mt-1 text-sm text-slate-400">
-                  Redirecionando você para o seu painel...
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                    Nova senha
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      required
-                      minLength={6}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Mínimo 6 caracteres"
-                      className="w-full rounded-xl border border-white/10 bg-slate-950/70 py-2.5 pl-3.5 pr-10 text-sm text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute right-3 top-2.5 text-slate-400 transition hover:text-slate-200"
-                      aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                    Confirmar nova senha
-                  </label>
+          ) : (
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+              <div>
+                <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#525961]">
+                  Nova senha
+                </label>
+                <div className="relative">
                   <input
                     type={showPassword ? "text" : "password"}
                     required
                     minLength={6}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Repita a nova senha"
-                    className="w-full rounded-xl border border-white/10 bg-slate-950/70 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Mínimo 6 caracteres"
+                    className="w-full rounded-md border border-[#D8D5CB] bg-[#FAFAF7] py-2.5 pl-3.5 pr-10 text-sm text-[#111315] placeholder:text-[#8A9199] focus:border-[#0B3B2E] focus:bg-white focus:outline-none"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-3 top-2.5 text-[#7A828A] hover:text-[#111315]"
+                    aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
                 </div>
+              </div>
 
-                {error && (
-                  <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
-                    {error}
-                  </div>
+              <div>
+                <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#525961]">
+                  Confirmar nova senha
+                </label>
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  minLength={6}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Repita a nova senha"
+                  className="w-full rounded-md border border-[#D8D5CB] bg-[#FAFAF7] px-3.5 py-2.5 text-sm text-[#111315] placeholder:text-[#8A9199] focus:border-[#0B3B2E] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              {error && (
+                <div className="rounded border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#991B1B]">
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="flex w-full items-center justify-center gap-2 rounded-md bg-[#0B3B2E] py-3 text-sm font-semibold text-[#FAFAF7] transition-colors hover:bg-[#0E4F3D] disabled:opacity-60"
+              >
+                {loading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <KeyRound className="h-4 w-4" />
                 )}
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400 disabled:opacity-60"
-                >
-                  {loading ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <KeyRound className="h-4 w-4" />
-                  )}
-                  Salvar Nova Senha
-                </button>
-              </form>
-            )}
-          </div>
+                Salvar nova senha
+              </button>
+            </form>
+          )}
         </div>
       </main>
     </div>

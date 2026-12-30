@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BellRing, Check, QrCode, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 
 interface PricingSectionProps {
   isAuthenticated: boolean;
@@ -13,28 +13,27 @@ export function PricingSection({ isAuthenticated }: PricingSectionProps) {
   const isYearly = billing === "yearly";
 
   return (
-    <section id="precos" className="relative border-y border-slate-200 bg-slate-50 py-20 sm:py-24">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
-            <QrCode className="h-3.5 w-3.5" />
-            Pagamento via Pix • Sem cartão e sem fidelidade
-          </span>
-          <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-            Planos claros para quem quer resultado
-          </h2>
-          <p className="mt-3 text-base text-slate-600">
-            Comece gratuitamente sem prazo de expiração. Faça upgrade na hora quando quiser alertas
-            em tempo real no Telegram.
-          </p>
+    <section id="precos" className="border-b border-[#E2E0D8] bg-[#F6F5F0] py-20 sm:py-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="flex flex-col justify-between gap-6 border-b border-[#E2E0D8] pb-8 md:flex-row md:items-end">
+          <div className="max-w-xl">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B3B2E]">
+              Planos &amp; Assinatura
+            </span>
+            <h2 className="font-editorial mt-2 text-3xl font-medium tracking-tight text-[#111315] sm:text-4xl">
+              Estrutura transparente, sem fidelidade nem cartão obrigatório.
+            </h2>
+          </div>
 
-          {/* Toggle Mensal / Anual */}
-          <div className="mt-7 inline-flex items-center rounded-2xl border border-slate-200 bg-white p-1 shadow-xs">
+          {/* Seletor Mensal / Anual */}
+          <div className="inline-flex w-fit items-center rounded-md border border-[#D8D5CB] bg-white p-1">
             <button
               type="button"
               onClick={() => setBilling("monthly")}
-              className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
-                !isYearly ? "bg-slate-900 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"
+              className={`rounded px-4 py-2 text-xs font-semibold transition-colors ${
+                !isYearly
+                  ? "bg-[#111315] text-white"
+                  : "text-[#525961] hover:text-[#111315]"
               }`}
             >
               Mensal
@@ -42,142 +41,145 @@ export function PricingSection({ isAuthenticated }: PricingSectionProps) {
             <button
               type="button"
               onClick={() => setBilling("yearly")}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-                isYearly ? "bg-slate-900 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"
+              className={`inline-flex items-center gap-2 rounded px-4 py-2 text-xs font-semibold transition-colors ${
+                isYearly
+                  ? "bg-[#111315] text-white"
+                  : "text-[#525961] hover:text-[#111315]"
               }`}
             >
               Anual
-              <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-700">
+              <span
+                className={`font-mono text-[10px] ${
+                  isYearly ? "text-[#8CE0BF]" : "text-[#0B3B2E]"
+                }`}
+              >
                 -27%
               </span>
             </button>
           </div>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
-          {/* PLANO GRÁTIS */}
-          <div className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* STARTER GRÁTIS */}
+          <div className="flex flex-col justify-between rounded-lg border border-[#D8D5CB] bg-white p-8 lg:col-span-5">
             <div>
-              <div className="flex items-center justify-between">
-                <h3 className="text-xl font-bold text-slate-900">Starter Grátis</h3>
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-                  Para começar
+              <div className="flex items-center justify-between border-b border-[#ECEAE2] pb-4">
+                <h3 className="font-editorial text-2xl font-medium text-[#111315]">Starter</h3>
+                <span className="font-mono text-[11px] uppercase tracking-wider text-[#7A828A]">
+                  Entrada
                 </span>
               </div>
-              <p className="mt-2 text-sm text-slate-600">
-                Ideal para validar o mercado público e monitorar seu segmento em 1 estado.
-              </p>
 
-              <div className="mt-6 flex items-baseline gap-1.5">
-                <span className="font-mono text-4xl font-extrabold text-slate-900 tabular-nums">
+              <div className="mt-6 flex items-baseline gap-2">
+                <span className="font-mono text-4xl font-semibold text-[#111315] tabular-nums">
                   R$ 0
                 </span>
-                <span className="text-sm text-slate-500">/ para sempre</span>
+                <span className="text-xs text-[#7A828A]">/ sem prazo de expiração</span>
               </div>
 
-              <div className="my-6 h-px bg-slate-100" />
+              <p className="mt-3 text-sm leading-relaxed text-[#525961]">
+                Para validar seu segmento nas compras públicas e acompanhar 1 estado no painel.
+              </p>
 
-              <ul className="space-y-3.5 text-sm text-slate-700">
+              <ul className="mt-7 space-y-3 border-t border-[#ECEAE2] pt-6 text-sm text-[#374151]">
                 <li className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                  <span>
-                    <strong>1 regra</strong> de monitoramento ativa no PNCP
-                  </span>
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0B3B2E]" />
+                  <span>1 regra de monitoramento ativa no PNCP</span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                  <span>Até 2 palavras-chave + palavras negativas + filtro por município</span>
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0B3B2E]" />
+                  <span>Até 2 palavras-chave + palavras negativas + município</span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0B3B2E]" />
                   <span>Cobertura em 1 estado (UF)</span>
                 </li>
                 <li className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                  <span>Painel com Mini-CRM (Salvar/Descartar) e resumo por e-mail</span>
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0B3B2E]" />
+                  <span>Painel com Mini-CRM (Salvar/Descartar) e e-mail</span>
                 </li>
               </ul>
             </div>
 
             <Link
               href={isAuthenticated ? "/dashboard" : "/login?mode=signup"}
-              className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-50 py-3.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-100"
+              className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-md border border-[#111315] bg-white py-3 text-sm font-semibold text-[#111315] transition-colors hover:bg-[#111315] hover:text-white"
             >
-              {isAuthenticated ? "Acessar Meu Painel" : "Criar Conta Grátis"}
+              {isAuthenticated ? "Acessar painel" : "Começar gratuitamente"}
             </Link>
           </div>
 
           {/* PLANO PRO */}
-          <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-emerald-500/50 bg-[#0B1120] p-8 text-white shadow-2xl shadow-emerald-950/20">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-emerald-500/15 blur-3xl"
-            />
-
-            <div className="relative">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="text-xl font-bold text-white">Plano Pro</h3>
-                <span className="rounded-full bg-emerald-500 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-950">
-                  Recomendado
+          <div className="flex flex-col justify-between rounded-lg border border-[#0B3B2E] bg-[#0B3B2E] p-8 text-[#FAFAF7] lg:col-span-7">
+            <div>
+              <div className="flex items-center justify-between border-b border-white/15 pb-4">
+                <h3 className="font-editorial text-2xl font-medium text-white">Plano Pro</h3>
+                <span className="rounded border border-[#8CE0BF]/40 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8CE0BF]">
+                  Operação Completa
                 </span>
               </div>
-              <p className="mt-2 text-sm text-slate-300">
-                Para empresas, MEIs e consultores que disputam editais toda semana.
-              </p>
 
-              <div className="mt-6 flex items-baseline gap-1.5">
-                <span className="font-mono text-4xl font-extrabold text-white tabular-nums">
-                  {isYearly ? "R$ 29,08" : "R$ 39,90"}
-                </span>
-                <span className="text-sm text-slate-400">/ mês</span>
-              </div>
-              <p className="mt-1 font-mono text-xs text-emerald-400">
-                {isYearly
-                  ? "Cobrado R$ 349,00 por 12 meses via Pix (economia de R$ 129,80)"
-                  : "Ou R$ 349,00 no plano anual (economize 27%)"}
-              </p>
-
-              <div className="my-6 h-px bg-white/10" />
-
-              <ul className="space-y-3.5 text-sm text-slate-200">
-                <li className="flex items-start gap-2.5">
-                  <BellRing className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                  <span>
-                    <strong className="text-white">Alertas em tempo real no Telegram</strong> direto
-                    no seu celular
+              <div className="mt-6 flex flex-wrap items-baseline justify-between gap-4">
+                <div className="flex items-baseline gap-2">
+                  <span className="font-mono text-4xl font-semibold text-white tabular-nums">
+                    {isYearly ? "R$ 29,08" : "R$ 39,90"}
                   </span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                  <span>Até 10 regras simultâneas (separe por linha de produto ou região)</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                  <span>Até 15 palavras-chave por regra + palavras negativas ilimitadas</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                  <span>Cobertura nacional (todos os 27 estados + filtro por municípios)</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                  <span>Filtro por valor estimado mínimo e máximo</span>
-                </li>
-              </ul>
+                  <span className="text-xs text-[#B7D5C8]">/ mês</span>
+                </div>
+                <span className="font-mono text-xs text-[#8CE0BF]">
+                  {isYearly
+                    ? "R$ 349,00 via Pix por 12 meses (economia de R$ 129,80)"
+                    : "Ou R$ 349,00 no ciclo anual via Pix (-27%)"}
+                </span>
+              </div>
+
+              <p className="mt-3 text-sm leading-relaxed text-[#D3E5DD]">
+                Para empresas, MEIs e consultores que precisam reagir rápido assim que o edital é
+                publicado no PNCP.
+              </p>
+
+              <div className="mt-7 grid grid-cols-1 gap-3 border-t border-white/15 pt-6 text-sm text-[#EAF4EF] sm:grid-cols-2">
+                <div className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#8CE0BF]" />
+                  <span>
+                    <strong className="text-white">Alertas no Telegram</strong> em tempo real
+                  </span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#8CE0BF]" />
+                  <span>Até 10 regras simultâneas por segmento</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#8CE0BF]" />
+                  <span>Até 15 palavras-chave por regra</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#8CE0BF]" />
+                  <span>Todos os 27 estados + municípios</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#8CE0BF]" />
+                  <span>Filtro por valor mínimo e máximo</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#8CE0BF]" />
+                  <span>Lembrete de renovação 3 dias antes</span>
+                </div>
+              </div>
             </div>
 
-            <div className="relative mt-8">
+            <div className="mt-8 flex flex-col items-start justify-between gap-4 border-t border-white/15 pt-6 sm:flex-row sm:items-center">
+              <div className="text-xs leading-relaxed text-[#B7D5C8]">
+                Pagamento via <strong className="text-white">Pix (Mercado Pago)</strong>.<br />
+                Liberação imediata • Garantia de 7 dias (CDC).
+              </div>
               <Link
                 href={isAuthenticated ? "/dashboard#upgrade" : "/login?mode=signup"}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
+                className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-md bg-[#F6F5F0] px-6 py-3 text-sm font-semibold text-[#0B3B2E] transition-colors hover:bg-white sm:w-auto"
               >
-                Ativar Plano Pro via Pix
-                <ArrowRight className="h-4 w-4" />
+                Ativar Plano Pro
+                <ArrowUpRight className="h-4 w-4" />
               </Link>
-              <div className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-                Processado com segurança pelo Mercado Pago • Liberação automática
-              </div>
             </div>
           </div>
         </div>

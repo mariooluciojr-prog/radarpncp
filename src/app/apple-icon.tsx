@@ -17,16 +17,16 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(135deg, #10B981 0%, #0D9488 100%)",
-          borderRadius: 40,
+          background: "#0B3B2E",
+          borderRadius: 34,
         }}
       >
         <svg viewBox="0 0 64 64" width="144" height="144" fill="none">
-          <circle cx="32" cy="32" r="22" stroke="#FFFFFF" strokeWidth="3.2" strokeOpacity="0.35" />
-          <circle cx="32" cy="32" r="13.5" stroke="#FFFFFF" strokeWidth="3.2" strokeOpacity="0.7" />
-          <path d="M32 32L47.5 18.5" stroke="#FFFFFF" strokeWidth="4.2" strokeLinecap="round" />
-          <circle cx="32" cy="32" r="4.8" fill="#FFFFFF" />
-          <circle cx="47.5" cy="18.5" r="3.8" fill="#A7F3D0" />
+          <circle cx="32" cy="32" r="21" stroke="#F6F5F0" strokeWidth="2.8" strokeOpacity="0.35" />
+          <circle cx="32" cy="32" r="12" stroke="#F6F5F0" strokeWidth="2.8" strokeOpacity="0.75" />
+          <path d="M32 32L47 17" stroke="#F6F5F0" strokeWidth="3.6" strokeLinecap="square" />
+          <circle cx="32" cy="32" r="4" fill="#F6F5F0" />
+          <circle cx="47" cy="17" r="3.4" fill="#D97706" />
         </svg>
       </div>
     ),

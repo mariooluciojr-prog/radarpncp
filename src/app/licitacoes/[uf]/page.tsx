@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, BellRing, MapPin } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { LiveSearchPreview } from "@/components/LiveSearchPreview";
 import { Navbar } from "@/components/Navbar";
 import { BRAZILIAN_UFS, SEO_CATEGORIES } from "@/lib/constants";
@@ -46,67 +46,55 @@ export default async function StateLicitacoesPage({ params }: StatePageProps) {
   const isAuthenticated = Boolean(user);
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <Navbar isAuthenticated={isAuthenticated} variant="dark" />
+    <div className="min-h-screen bg-[#F6F5F0] text-[#111315]">
+      <Navbar isAuthenticated={isAuthenticated} variant="light" />
 
-      {/* HERO ESCURO EXECUTIVO DO ESTADO */}
-      <section className="relative overflow-hidden bg-[#070B14] pb-20 pt-12 text-white">
-        <div aria-hidden="true" className="bg-grid-dark pointer-events-none absolute inset-0" />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-0 h-80 w-[760px] -translate-x-1/2 rounded-full bg-gradient-to-b from-emerald-500/20 via-teal-500/10 to-transparent blur-3xl"
-        />
-
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="text-xs text-slate-400">
-            <Link href="/" className="transition hover:text-white">
+      <section className="border-b border-[#E2E0D8] bg-[#F6F5F0] py-12">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="font-mono text-[11px] text-[#7A828A]">
+            <Link href="/" className="transition-colors hover:text-[#111315]">
               Início
             </Link>{" "}
             /{" "}
-            <Link href="/licitacoes" className="transition hover:text-white">
-              Licitações
+            <Link href="/licitacoes" className="transition-colors hover:text-[#111315]">
+              Editais
             </Link>{" "}
-            / <span className="font-semibold text-emerald-400">{ufObj.nome} ({ufObj.sigla})</span>
+            / <span className="font-semibold text-[#0B3B2E]">{ufObj.nome} ({ufObj.sigla})</span>
           </div>
 
           <div className="mt-4 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold text-emerald-300">
-                <MapPin className="h-3.5 w-3.5" />
-                Estado monitorado • PNCP Oficial ({ufObj.sigla})
-              </div>
-              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                Licitações Públicas Abertas em {ufObj.nome} ({ufObj.sigla})
+              <h1 className="font-editorial text-3xl font-medium tracking-tight text-[#111315] sm:text-4xl lg:text-5xl">
+                Licitações públicas em {ufObj.nome}{" "}
+                <span className="font-mono text-2xl font-normal text-[#0B3B2E]">({ufObj.sigla})</span>
               </h1>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-300 sm:text-base">
-                Explore pregões eletrônicos e dispensas publicados recentemente em prefeituras e
-                órgãos de <strong>{ufObj.nome}</strong>, filtre por valor ou prazo e ative alertas
-                automáticos no Telegram.
+              <p className="mt-3 text-sm leading-relaxed text-[#525961] sm:text-base">
+                Consulte pregões eletrônicos e dispensas publicados recentemente por prefeituras e
+                órgãos públicos em <strong>{ufObj.nome}</strong>.
               </p>
             </div>
 
             <Link
               href={isAuthenticated ? "/dashboard" : "/login?mode=signup"}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-[#0B3B2E] px-5 py-3 text-sm font-semibold text-[#FAFAF7] transition-colors hover:bg-[#0E4F3D]"
             >
-              <BellRing className="h-4 w-4" />
-              Criar Alerta para {ufObj.sigla}
+              Criar alerta para {ufObj.sigla}
+              <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
       </section>
 
-      <main className="relative z-10 mx-auto -mt-12 max-w-6xl px-4 pb-20 sm:px-6">
-        {/* CONSOLE PRÉ-FILTRADO NO ESTADO */}
+      <main className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <LiveSearchPreview initialKeyword="" initialUf={ufObj.sigla} autoLoad />
 
         {/* SEGMENTOS NESTE ESTADO */}
-        <section className="mt-14">
-          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
-            Segmentos de Licitação em {ufObj.nome} ({ufObj.sigla})
+        <section className="mt-16 border-t border-[#E2E0D8] pt-12">
+          <h2 className="font-editorial text-3xl font-medium tracking-tight text-[#111315]">
+            Segmentos em {ufObj.nome} ({ufObj.sigla})
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Escolha seu ramo para ver editais filtrados especificamente para {ufObj.nome}.
+          <p className="mt-1 text-sm text-[#525961]">
+            Selecione seu ramo de atuação para ver editais filtrados especificamente neste estado.
           </p>
 
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -114,19 +102,19 @@ export default async function StateLicitacoesPage({ params }: StatePageProps) {
               <Link
                 key={cat.slug}
                 href={`/licitacoes/${ufObj.sigla.toLowerCase()}/${cat.slug}`}
-                className="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-emerald-400 hover:shadow-md hover:shadow-slate-200/50"
+                className="group flex flex-col justify-between rounded-lg border border-[#D8D5CB] bg-white p-5 transition-colors hover:border-[#0B3B2E]"
               >
                 <div>
-                  <h3 className="text-sm font-bold text-slate-900 group-hover:text-emerald-700">
+                  <h3 className="font-editorial text-lg font-medium text-[#111315] group-hover:text-[#0B3B2E]">
                     {cat.label}
                   </h3>
-                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-500">
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#525961]">
                     {cat.description}
                   </p>
                 </div>
-                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                  Ver em {ufObj.sigla}
-                  <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
+                <span className="mt-4 inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#0B3B2E]">
+                  VER EM {ufObj.sigla}
+                  <ArrowUpRight className="h-3.5 w-3.5" />
                 </span>
               </Link>
             ))}
@@ -134,8 +122,10 @@ export default async function StateLicitacoesPage({ params }: StatePageProps) {
         </section>
 
         {/* OUTROS ESTADOS */}
-        <section className="mt-14 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs">
-          <h2 className="text-base font-bold text-slate-900">Explorar outros estados</h2>
+        <section className="mt-14 rounded-lg border border-[#D8D5CB] bg-white p-6">
+          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#525961]">
+            Trocar estado
+          </h2>
           <div className="mt-4 flex flex-wrap gap-2">
             {BRAZILIAN_UFS.map((item) => {
               const current = item.sigla === ufObj.sigla;
@@ -143,10 +133,10 @@ export default async function StateLicitacoesPage({ params }: StatePageProps) {
                 <Link
                   key={item.sigla}
                   href={`/licitacoes/${item.sigla.toLowerCase()}`}
-                  className={`rounded-xl border px-3 py-1.5 font-mono text-xs font-semibold transition ${
+                  className={`rounded border px-3 py-1.5 font-mono text-xs font-medium transition-colors ${
                     current
-                      ? "border-emerald-600 bg-emerald-600 text-white"
-                      : "border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800"
+                      ? "border-[#0B3B2E] bg-[#0B3B2E] text-[#FAFAF7]"
+                      : "border-[#E2E0D8] bg-[#FAFAF7] text-[#374151] hover:border-[#0B3B2E] hover:text-[#0B3B2E]"
                   }`}
                 >
                   {item.sigla} — {item.nome}

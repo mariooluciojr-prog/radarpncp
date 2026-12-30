@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Eye, EyeOff, Loader2, Mail, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Loader2, Mail } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { createClient } from "@/lib/supabase/client";
 
@@ -38,7 +38,7 @@ function LoginForm() {
         if (resetError) throw resetError;
 
         setMessage(
-          "Enviamos um link de recuperação para o seu e-mail! Confira também a pasta de spam e clique no link para criar uma nova senha."
+          "Enviamos um link de recuperação para o seu e-mail. Confira também a pasta de spam e clique no link para criar uma nova senha."
         );
       } else if (mode === "signup") {
         const { data, error: signUpError } = await supabase.auth.signUp({
@@ -80,184 +80,181 @@ function LoginForm() {
   }
 
   return (
-    <div className="relative w-full max-w-md">
-      {/* Glow esmeralda suave atrás do card */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-4 rounded-3xl bg-gradient-to-tr from-emerald-500/20 via-teal-400/10 to-sky-500/15 blur-2xl"
-      />
-
-      <div className="relative rounded-3xl border border-white/10 bg-[#0C1220]/95 p-7 shadow-[0_30px_90px_-20px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:p-8">
-        <div className="mb-6 text-center">
-          <Link href="/" className="inline-flex items-center justify-center focus:outline-none">
-            <BrandLogo theme="dark" />
+    <div className="w-full max-w-md rounded-lg border border-[#D8D5CB] bg-white p-7 shadow-[0_2px_16px_rgba(17,19,21,0.04)] sm:p-8">
+      <div className="mb-6">
+        <div className="lg:hidden">
+          <Link href="/" className="inline-flex">
+            <BrandLogo theme="light" />
           </Link>
-          <h1 className="mt-5 text-2xl font-extrabold tracking-tight text-white">
-            {mode === "signup"
-              ? "Crie sua conta grátis"
-              : mode === "forgot"
-                ? "Recuperar senha"
-                : "Acesse seu painel"}
-          </h1>
-          <p className="mt-1.5 text-sm text-slate-400">
-            {mode === "signup"
-              ? "Configure seu primeiro alerta de licitações em menos de 1 minuto."
-              : mode === "forgot"
-                ? "Informe seu e-mail cadastrado para receber o link de redefinição."
-                : "Gerencie seus alertas do PNCP e conexões do Telegram."}
-          </p>
         </div>
+        <h1 className="font-editorial mt-3 text-3xl font-medium tracking-tight text-[#111315] lg:mt-0">
+          {mode === "signup"
+            ? "Crie sua conta gratuita"
+            : mode === "forgot"
+              ? "Recuperar senha"
+              : "Acessar painel"}
+        </h1>
+        <p className="mt-1.5 text-sm text-[#525961]">
+          {mode === "signup"
+            ? "Configure seu primeiro alerta do PNCP em menos de um minuto."
+            : mode === "forgot"
+              ? "Informe seu e-mail cadastrado para receber o link de redefinição."
+              : "Entre para gerenciar suas regras de alerta e editais capturados."}
+        </p>
+      </div>
 
-        {/* Seletor Entrar / Criar Conta */}
-        {mode !== "forgot" && (
-          <div className="mb-6 grid grid-cols-2 rounded-xl border border-white/10 bg-slate-950/70 p-1 text-sm font-semibold">
-            <button
-              type="button"
-              onClick={() => {
-                setMode("login");
-                setError(null);
-                setMessage(null);
-              }}
-              className={`rounded-lg py-2 transition ${
-                mode === "login"
-                  ? "bg-emerald-500 text-slate-950 shadow-sm"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              Entrar
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode("signup");
-                setError(null);
-                setMessage(null);
-              }}
-              className={`rounded-lg py-2 transition ${
-                mode === "signup"
-                  ? "bg-emerald-500 text-slate-950 shadow-sm"
-                  : "text-slate-400 hover:text-white"
-              }`}
-            >
-              Criar Conta
-            </button>
+      {/* Seletor Entrar / Criar Conta */}
+      {mode !== "forgot" && (
+        <div className="mb-6 grid grid-cols-2 rounded-md border border-[#E2E0D8] bg-[#F6F5F0] p-1 text-xs font-semibold">
+          <button
+            type="button"
+            onClick={() => {
+              setMode("login");
+              setError(null);
+              setMessage(null);
+            }}
+            className={`rounded py-2 transition-colors ${
+              mode === "login"
+                ? "bg-[#111315] text-white"
+                : "text-[#525961] hover:text-[#111315]"
+            }`}
+          >
+            Entrar
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode("signup");
+              setError(null);
+              setMessage(null);
+            }}
+            className={`rounded py-2 transition-colors ${
+              mode === "signup"
+                ? "bg-[#111315] text-white"
+                : "text-[#525961] hover:text-[#111315]"
+            }`}
+          >
+            Criar conta
+          </button>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {mode === "signup" && (
+          <div>
+            <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#525961]">
+              Nome ou Empresa
+            </label>
+            <input
+              type="text"
+              required
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="Ex: Silva Informática ME"
+              className="w-full rounded-md border border-[#D8D5CB] bg-[#FAFAF7] px-3.5 py-2.5 text-sm text-[#111315] placeholder:text-[#8A9199] focus:border-[#0B3B2E] focus:bg-white focus:outline-none"
+            />
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {mode === "signup" && (
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
-                Seu nome ou empresa
-              </label>
-              <input
-                type="text"
-                required
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Ex: Silva Informática ME"
-                className="w-full rounded-xl border border-white/10 bg-slate-950/70 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
-              />
-            </div>
-          )}
+        <div>
+          <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#525961]">
+            E-mail
+          </label>
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="voce@empresa.com.br"
+            className="w-full rounded-md border border-[#D8D5CB] bg-[#FAFAF7] px-3.5 py-2.5 text-sm text-[#111315] placeholder:text-[#8A9199] focus:border-[#0B3B2E] focus:bg-white focus:outline-none"
+          />
+        </div>
 
+        {mode !== "forgot" && (
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-300">E-mail</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="voce@empresa.com.br"
-              className="w-full rounded-xl border border-white/10 bg-slate-950/70 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
-            />
-          </div>
-
-          {mode !== "forgot" && (
-            <div>
-              <div className="mb-1.5 flex items-center justify-between">
-                <label className="block text-xs font-semibold text-slate-300">Senha</label>
-                {mode === "login" && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMode("forgot");
-                      setError(null);
-                      setMessage(null);
-                    }}
-                    className="text-xs font-medium text-emerald-400 transition hover:text-emerald-300 hover:underline"
-                  >
-                    Esqueci minha senha
-                  </button>
-                )}
-              </div>
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Mínimo 6 caracteres"
-                  className="w-full rounded-xl border border-white/10 bg-slate-950/70 py-2.5 pl-3.5 pr-10 text-sm text-white placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
-                />
+            <div className="mb-1.5 flex items-center justify-between">
+              <label className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#525961]">
+                Senha
+              </label>
+              {mode === "login" && (
                 <button
                   type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 top-2.5 text-slate-400 transition hover:text-slate-200"
-                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                  onClick={() => {
+                    setMode("forgot");
+                    setError(null);
+                    setMessage(null);
+                  }}
+                  className="text-xs font-semibold text-[#0B3B2E] underline-offset-4 hover:underline"
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  Esqueci minha senha
                 </button>
-              </div>
+              )}
             </div>
-          )}
-
-          {error && (
-            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
-              {error}
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Mínimo 6 caracteres"
+                className="w-full rounded-md border border-[#D8D5CB] bg-[#FAFAF7] py-2.5 pl-3.5 pr-10 text-sm text-[#111315] placeholder:text-[#8A9199] focus:border-[#0B3B2E] focus:bg-white focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-2.5 text-[#7A828A] transition-colors hover:text-[#111315]"
+                aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
-          )}
+          </div>
+        )}
 
-          {message && (
-            <div className="flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300">
-              <Mail className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{message}</span>
-            </div>
-          )}
+        {error && (
+          <div className="rounded border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#991B1B]">
+            {error}
+          </div>
+        )}
 
+        {message && (
+          <div className="flex items-start gap-2 rounded border border-[#C6DFD4] bg-[#EFF7F3] px-3.5 py-2.5 text-xs text-[#0B3B2E]">
+            <Mail className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{message}</span>
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="flex w-full items-center justify-center gap-2 rounded-md bg-[#0B3B2E] py-3 text-sm font-semibold text-[#FAFAF7] transition-colors hover:bg-[#0E4F3D] disabled:opacity-60"
+        >
+          {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+          {mode === "signup"
+            ? "Criar conta gratuita"
+            : mode === "forgot"
+              ? "Enviar link de recuperação"
+              : "Entrar no painel"}
+        </button>
+
+        {mode === "forgot" && (
           <button
-            type="submit"
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400 disabled:opacity-60"
+            type="button"
+            onClick={() => {
+              setMode("login");
+              setError(null);
+              setMessage(null);
+            }}
+            className="w-full py-1 text-center text-xs font-medium text-[#525961] transition-colors hover:text-[#111315]"
           >
-            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {mode === "signup"
-              ? "Criar Conta Grátis"
-              : mode === "forgot"
-                ? "Enviar Link de Recuperação"
-                : "Entrar no Painel"}
+            ← Voltar para Entrar
           </button>
+        )}
+      </form>
 
-          {mode === "forgot" && (
-            <button
-              type="button"
-              onClick={() => {
-                setMode("login");
-                setError(null);
-                setMessage(null);
-              }}
-              className="w-full py-1 text-center text-xs font-medium text-slate-400 transition hover:text-white"
-            >
-              ← Voltar para Entrar
-            </button>
-          )}
-        </form>
-
-        <div className="mt-6 flex items-center justify-center gap-1.5 border-t border-white/10 pt-5 text-[11px] text-slate-400">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-          <span>Sem cartão de crédito • Dados oficiais da API PNCP</span>
-        </div>
+      <div className="mt-6 border-t border-[#ECEAE2] pt-4 text-center font-mono text-[11px] text-[#7A828A]">
+        Sem cartão de crédito • Dados oficiais PNCP (gov.br)
       </div>
     </div>
   );
@@ -265,40 +262,67 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#070B14] text-white">
-      {/* Textura de grid + iluminação radial igual à Home */}
-      <div aria-hidden="true" className="bg-grid-dark pointer-events-none absolute inset-0" />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-[440px] w-[760px] -translate-x-1/2 rounded-full bg-gradient-to-b from-emerald-500/20 via-teal-500/10 to-transparent blur-3xl"
-      />
+    <div className="grid min-h-screen grid-cols-1 bg-[#F6F5F0] lg:grid-cols-12">
+      {/* Coluna Esquerda Fotográfica (Desktop) */}
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#0B3B2E] p-10 text-[#FAFAF7] lg:col-span-5 lg:flex">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/editorial-civic.jpg"
+          alt="Arquitetura institucional brasileira"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25 mix-blend-luminosity"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07291F] via-[#0B3B2E]/80 to-[#0B3B2E]/70"
+        />
 
-      {/* Barra superior com botão Voltar para a Home */}
-      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 backdrop-blur-sm transition hover:border-white/20 hover:bg-white/10 hover:text-white"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Voltar para a página inicial
-        </Link>
+        <div className="relative z-10">
+          <Link href="/" className="inline-flex">
+            <BrandLogo theme="dark" />
+          </Link>
+        </div>
 
-        <Link
-          href="/licitacoes"
-          className="hidden text-xs font-medium text-slate-400 transition hover:text-white sm:inline-block"
-        >
-          Explorar editais abertos →
-        </Link>
-      </header>
+        <div className="relative z-10 max-w-md">
+          <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8CE0BF]">
+            PNCP • Lei 14.133/2021
+          </div>
+          <p className="font-editorial mt-3 text-3xl font-normal leading-snug text-white">
+            Monitoramento contínuo de licitações públicas para empresas que disputam editais com
+            previsibilidade.
+          </p>
+          <div className="mt-8 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 font-mono text-xs text-[#D3E5DD]">
+            <div>27 Estados + DF</div>
+            <div>Alertas via Telegram</div>
+          </div>
+        </div>
+      </aside>
 
-      {/* Formulário centralizado */}
-      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 pb-16 pt-4">
-        <Suspense
-          fallback={<div className="text-sm text-slate-400">Carregando autenticação...</div>}
-        >
-          <LoginForm />
-        </Suspense>
-      </main>
+      {/* Coluna Direita — Formulário em Papel Quente */}
+      <div className="flex flex-col lg:col-span-7">
+        <header className="flex items-center justify-between border-b border-[#E2E0D8] bg-[#FAFAF7] px-5 py-4 sm:px-8">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-[#111315] transition-colors hover:text-[#0B3B2E]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Voltar para a página inicial
+          </Link>
+          <Link
+            href="/licitacoes"
+            className="text-xs font-medium text-[#525961] transition-colors hover:text-[#111315]"
+          >
+            Editais abertos →
+          </Link>
+        </header>
+
+        <main className="flex flex-1 flex-col items-center justify-center px-4 py-12">
+          <Suspense
+            fallback={<div className="text-sm text-[#525961]">Carregando autenticação...</div>}
+          >
+            <LoginForm />
+          </Suspense>
+        </main>
+      </div>
     </div>
   );
 }

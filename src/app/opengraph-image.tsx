@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "RadarPNCP — Alertas Automáticos de Licitações Públicas no Telegram";
+export const alt = "RadarPNCP — Inteligência e Alertas de Licitações Públicas no Telegram";
 
 export const size = {
   width: 1200,
@@ -20,83 +20,80 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px 72px",
-          background: "linear-gradient(135deg, #070B14 0%, #0C1628 60%, #071E1B 100%)",
-          color: "#FFFFFF",
+          background: "#F6F5F0",
+          color: "#111315",
           fontFamily: "sans-serif",
+          border: "16px solid #0B3B2E",
         }}
       >
-        {/* Marca */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
             <div
               style={{
-                width: 58,
-                height: 58,
-                borderRadius: 16,
-                background: "linear-gradient(135deg, #10B981 0%, #0D9488 100%)",
+                width: 52,
+                height: 52,
+                borderRadius: 10,
+                background: "#0B3B2E",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <svg viewBox="0 0 64 64" width="42" height="42" fill="none">
-                <circle cx="32" cy="32" r="22" stroke="#FFFFFF" strokeWidth="3.2" strokeOpacity="0.35" />
-                <circle cx="32" cy="32" r="13.5" stroke="#FFFFFF" strokeWidth="3.2" strokeOpacity="0.7" />
-                <path d="M32 32L47.5 18.5" stroke="#FFFFFF" strokeWidth="4.2" strokeLinecap="round" />
-                <circle cx="32" cy="32" r="4.8" fill="#FFFFFF" />
-                <circle cx="47.5" cy="18.5" r="3.8" fill="#A7F3D0" />
+              <svg viewBox="0 0 64 64" width="38" height="38" fill="none">
+                <circle cx="32" cy="32" r="21" stroke="#F6F5F0" strokeWidth="3" strokeOpacity="0.35" />
+                <circle cx="32" cy="32" r="12" stroke="#F6F5F0" strokeWidth="3" strokeOpacity="0.8" />
+                <path d="M32 32L47 17" stroke="#F6F5F0" strokeWidth="4" strokeLinecap="square" />
+                <circle cx="32" cy="32" r="4" fill="#F6F5F0" />
               </svg>
             </div>
-            <div style={{ fontSize: 34, fontWeight: 800, display: "flex" }}>
+            <div style={{ fontSize: 34, fontWeight: 700, display: "flex", gap: 4 }}>
               <span>Radar</span>
-              <span style={{ color: "#10B981" }}>PNCP</span>
+              <span style={{ color: "#0B3B2E" }}>PNCP</span>
             </div>
           </div>
 
           <div
             style={{
-              padding: "10px 20px",
-              borderRadius: 999,
-              border: "1px solid rgba(52, 211, 153, 0.35)",
-              background: "rgba(16, 185, 129, 0.12)",
-              color: "#6EE7B7",
-              fontSize: 18,
+              padding: "8px 18px",
+              borderRadius: 6,
+              border: "1px solid #0B3B2E",
+              color: "#0B3B2E",
+              fontSize: 16,
               fontWeight: 700,
+              letterSpacing: 1,
             }}
           >
-            API Oficial PNCP • Lei 14.133/2021
+            API OFICIAL PNCP • LEI 14.133/2021
           </div>
         </div>
 
-        {/* Headline */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 20, maxWidth: 940 }}>
-          <div style={{ fontSize: 60, fontWeight: 800, lineHeight: 1.08, letterSpacing: -1.5 }}>
-            Encontre licitações certas antes dos seus concorrentes
+        <div style={{ display: "flex", flexDirection: "column", gap: 20, maxWidth: 920 }}>
+          <div style={{ fontSize: 58, fontWeight: 700, lineHeight: 1.08, letterSpacing: -1.5 }}>
+            Monitoramento inteligente de licitações públicas no Brasil.
           </div>
-          <div style={{ fontSize: 26, color: "#CBD5E1", lineHeight: 1.4 }}>
-            Monitoramento automático de pregões eletrônicos e dispensas de licitação com alertas
-            filtrados direto no Telegram.
+          <div style={{ fontSize: 25, color: "#525961", lineHeight: 1.45 }}>
+            Pregões eletrônicos e dispensas filtrados por palavra-chave, cidade e valor, entregues
+            diretamente no seu Telegram.
           </div>
         </div>
 
-        {/* Rodapé de métricas */}
         <div
           style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            borderTop: "1px solid rgba(255,255,255,0.12)",
-            paddingTop: 28,
+            borderTop: "1px solid #D7D4C8",
+            paddingTop: 26,
             fontSize: 20,
-            color: "#94A3B8",
+            color: "#525961",
           }}
         >
-          <div style={{ display: "flex", gap: 40 }}>
+          <div style={{ display: "flex", gap: 36 }}>
             <span>27 Estados + DF</span>
             <span>5.570 Municípios</span>
-            <span style={{ color: "#34D399", fontWeight: 700 }}>Grátis ou R$ 39,90/mês no Pix</span>
+            <span style={{ color: "#0B3B2E", fontWeight: 700 }}>Grátis ou R$ 39,90/mês no Pix</span>
           </div>
-          <span style={{ color: "#E2E8F0", fontWeight: 600 }}>Busca ao vivo sem cadastro</span>
+          <span style={{ color: "#111315", fontWeight: 600 }}>radarpncp</span>
         </div>
       </div>
     ),

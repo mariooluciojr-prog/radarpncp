@@ -1,14 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#10B981" />
-      <stop offset="100%" stop-color="#0D9488" />
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="url(#bg)" />
-  <circle cx="32" cy="32" r="22" stroke="#FFFFFF" stroke-width="3.2" stroke-opacity="0.35" />
-  <circle cx="32" cy="32" r="13.5" stroke="#FFFFFF" stroke-width="3.2" stroke-opacity="0.7" />
-  <path d="M32 32L47.5 18.5" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" />
-  <circle cx="32" cy="32" r="4.8" fill="#FFFFFF" />
-  <circle cx="47.5" cy="18.5" r="3.8" fill="#A7F3D0" />
+  <rect width="64" height="64" rx="12" fill="#0B3B2E" />
+  <circle cx="32" cy="32" r="21" stroke="#F6F5F0" stroke-width="2.8" stroke-opacity="0.35" />
+  <circle cx="32" cy="32" r="12" stroke="#F6F5F0" stroke-width="2.8" stroke-opacity="0.75" />
+  <path d="M32 32L47 17" stroke="#F6F5F0" stroke-width="3.6" stroke-linecap="square" />
+  <circle cx="32" cy="32" r="4" fill="#F6F5F0" />
+  <circle cx="47" cy="17" r="3.4" fill="#D97706" />
 </svg>

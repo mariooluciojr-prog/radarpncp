@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
   Bell,
-  Building2,
   CheckCircle2,
   Circle,
   Crown,
@@ -23,7 +22,6 @@ import {
   Share2,
   Star,
   Trash2,
-  TrendingUp,
   X,
 } from "lucide-react";
 import { CheckoutButton } from "@/components/CheckoutButton";
@@ -374,181 +372,163 @@ export function DashboardClient({
   }
 
   return (
-    <div>
-      {/* CABEÇALHO ESCURO EXECUTIVO + KPIS EM GLASSMORPHISM */}
-      <section className="relative overflow-hidden bg-[#070B14] pb-20 pt-8 text-white">
-        <div aria-hidden="true" className="bg-grid-dark pointer-events-none absolute inset-0" />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-0 h-80 w-[820px] -translate-x-1/2 rounded-full bg-gradient-to-b from-emerald-500/20 via-teal-500/10 to-transparent blur-3xl"
-        />
-
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
-            <div>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-                  Olá, {profile.full_name || profile.email}
-                </h1>
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 font-mono text-[11px] font-bold uppercase ${
-                    isPro
-                      ? "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/30"
-                      : "bg-white/10 text-slate-300 ring-1 ring-white/15"
-                  }`}
-                >
-                  {isPro && <Crown className="h-3.5 w-3.5" />}
-                  {isPro ? "Plano Pro" : "Plano Grátis"}
-                </span>
-              </div>
-              <p className="mt-1 text-sm text-slate-400">
-                {isPro && profile.plan_expires_at
-                  ? `Assinatura Pro ativa até ${formatDateBR(profile.plan_expires_at)}`
-                  : `Limite atual: ${rules.length}/${limits.maxRules} alerta • até ${limits.maxKeywordsPerRule} palavras-chave • ${limits.maxUfsPerRule} UF`}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 backdrop-blur-sm transition hover:bg-white/10 hover:text-white"
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      {/* CABEÇALHO EDITORIAL DO PAINEL */}
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#D8D5CB] pb-6">
+        <div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B3B2E]">
+              Painel de Operações
+            </span>
+            <span
+              className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
+                isPro
+                  ? "border-[#0B3B2E] bg-[#0B3B2E] text-[#FAFAF7]"
+                  : "border-[#D8D5CB] bg-white text-[#525961]"
+              }`}
             >
-              <LogOut className="h-4 w-4" />
-              Sair
-            </button>
+              {isPro && <Crown className="h-3 w-3 text-[#8CE0BF]" />}
+              {isPro ? "Plano Pro" : "Starter Grátis"}
+            </span>
           </div>
+          <h1 className="font-editorial mt-1.5 text-3xl font-medium tracking-tight text-[#111315]">
+            Olá, {profile.full_name || profile.email}
+          </h1>
+          <p className="mt-1 text-xs text-[#525961]">
+            {isPro && profile.plan_expires_at
+              ? `Assinatura Pro ativa até ${formatDateBR(profile.plan_expires_at)}`
+              : `Uso atual: ${rules.length}/${limits.maxRules} alerta • até ${limits.maxKeywordsPerRule} palavras-chave • ${limits.maxUfsPerRule} UF`}
+          </p>
+        </div>
 
-          {/* 4 CARDS DE KPI EM GLASSMORPHISM */}
-          <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-400">
-                <span>Volume Capturado</span>
-                <TrendingUp className="h-4 w-4 text-emerald-400" />
-              </div>
-              <div className="mt-2 font-mono text-xl font-extrabold text-emerald-400 tabular-nums">
-                {kpis.totalOpportunityValue > 0
-                  ? formatCompactBRL(kpis.totalOpportunityValue)
-                  : "R$ 0"}
-              </div>
-              <div className="mt-0.5 text-[11px] text-slate-400">em oportunidades ativas</div>
+        <button
+          type="button"
+          onClick={handleSignOut}
+          className="inline-flex items-center gap-2 rounded-md border border-[#D8D5CB] bg-white px-3.5 py-2 text-xs font-semibold text-[#374151] transition-colors hover:border-[#111315] hover:text-[#111315]"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          Sair
+        </button>
+      </div>
+
+      {/* BARRA DE KPIS ESTILO RELATÓRIO FINANCEIRO */}
+      <div className="mt-6 grid grid-cols-2 divide-y divide-[#E2E0D8] overflow-hidden rounded-lg border border-[#D8D5CB] bg-white lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+        <div className="p-5">
+          <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#7A828A]">
+            Volume Capturado
+          </div>
+          <div className="mt-1.5 font-mono text-2xl font-semibold text-[#0B3B2E] tabular-nums">
+            {kpis.totalOpportunityValue > 0 ? formatCompactBRL(kpis.totalOpportunityValue) : "R$ 0"}
+          </div>
+          <div className="mt-0.5 text-xs text-[#525961]">em oportunidades ativas</div>
+        </div>
+
+        <div className="p-5">
+          <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#7A828A]">
+            Editais Capturados
+          </div>
+          <div className="mt-1.5 font-mono text-2xl font-semibold text-[#111315] tabular-nums">
+            {kpis.totalCaptured}
+          </div>
+          <div className="mt-0.5 text-xs text-[#525961]">{kpis.savedCount} salvo(s) como favorito</div>
+        </div>
+
+        <div className="p-5">
+          <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#7A828A]">
+            Regras Ativas
+          </div>
+          <div className="mt-1.5 font-mono text-2xl font-semibold text-[#111315] tabular-nums">
+            {kpis.activeRulesCount}
+            <span className="text-sm font-normal text-[#7A828A]">/{limits.maxRules}</span>
+          </div>
+          <div className="mt-0.5 text-xs text-[#525961]">varredura PNCP a cada 4h</div>
+        </div>
+
+        <div className="p-5">
+          <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#7A828A]">
+            Canal Telegram
+          </div>
+          <div className="mt-1.5 text-xl font-semibold text-[#111315]">
+            {profile.telegram_chat_id ? "Conectado" : "Pendente"}
+          </div>
+          <div className="mt-0.5 font-mono text-xs text-[#525961]">
+            {profile.telegram_username ? `@${profile.telegram_username}` : "Vincule abaixo"}
+          </div>
+        </div>
+      </div>
+
+      {/* CHECKLIST DE ONBOARDING */}
+      {showOnboarding && (
+        <div className="mt-5 rounded-lg border border-[#C6DFD4] bg-[#EFF7F3] p-4">
+          <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0B3B2E]">
+            Primeiros passos — ative seu radar em 3 etapas
+          </div>
+          <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+            <div className="flex items-center gap-2 rounded border border-[#D5E7DF] bg-white px-3 py-2 text-xs font-medium text-[#111315]">
+              {rules.length > 0 ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0B3B2E]" />
+              ) : (
+                <Circle className="h-4 w-4 shrink-0 text-[#C9C6BC]" />
+              )}
+              <span>1. Criar primeira regra de alerta</span>
             </div>
-
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-400">
-                <span>Editais Capturados</span>
-                <Bell className="h-4 w-4 text-emerald-400" />
-              </div>
-              <div className="mt-2 font-mono text-xl font-extrabold text-white tabular-nums">
-                {kpis.totalCaptured}
-              </div>
-              <div className="mt-0.5 text-[11px] text-slate-400">
-                {kpis.savedCount} marcado(s) como favorito ⭐
-              </div>
+            <div className="flex items-center gap-2 rounded border border-[#D5E7DF] bg-white px-3 py-2 text-xs font-medium text-[#111315]">
+              {profile.telegram_chat_id ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0B3B2E]" />
+              ) : (
+                <Circle className="h-4 w-4 shrink-0 text-[#C9C6BC]" />
+              )}
+              <span>2. Conectar seu Telegram</span>
             </div>
-
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-400">
-                <span>Alertas Ativos</span>
-                <Flame className="h-4 w-4 text-amber-400" />
-              </div>
-              <div className="mt-2 font-mono text-xl font-extrabold text-white tabular-nums">
-                {kpis.activeRulesCount}
-                <span className="text-sm font-medium text-slate-500">/{limits.maxRules}</span>
-              </div>
-              <div className="mt-0.5 text-[11px] text-slate-400">monitorando PNCP a cada 4h</div>
-            </div>
-
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
-              <div className="flex items-center justify-between text-xs font-medium text-slate-400">
-                <span>Canal Telegram</span>
-                <Send className="h-4 w-4 text-sky-400" />
-              </div>
-              <div className="mt-2 text-xl font-extrabold text-white">
-                {profile.telegram_chat_id ? "Conectado" : "Pendente"}
-              </div>
-              <div className="mt-0.5 text-[11px] text-slate-400">
-                {profile.telegram_username ? `@${profile.telegram_username}` : "Vincule abaixo"}
-              </div>
+            <div className="flex items-center gap-2 rounded border border-[#D5E7DF] bg-white px-3 py-2 text-xs font-medium text-[#111315]">
+              {deliveries.length > 0 ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0B3B2E]" />
+              ) : (
+                <Circle className="h-4 w-4 shrink-0 text-[#C9C6BC]" />
+              )}
+              <span>3. Favoritar editais capturados</span>
             </div>
           </div>
         </div>
-      </section>
+      )}
 
-      {/* CONTEÚDO PRINCIPAL SOBREPONDO SUAVEMENTE O CABEÇALHO */}
-      <div className="relative z-10 mx-auto -mt-10 max-w-6xl px-4 pb-16 sm:px-6">
-        {/* CHECKLIST DE ONBOARDING (SÓ APARECE ATÉ CONCLUIR) */}
-        {showOnboarding && (
-          <div className="mb-5 rounded-3xl border border-emerald-200 bg-white p-5 shadow-md shadow-slate-200/60">
-            <div className="text-xs font-bold uppercase tracking-wide text-emerald-800">
-              Configure seu Radar em 3 passos rápidos
-            </div>
-            <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              <div className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-700">
-                {rules.length > 0 ? (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                ) : (
-                  <Circle className="h-4 w-4 shrink-0 text-slate-300" />
-                )}
-                <span>1. Criar sua primeira regra de alerta</span>
-              </div>
-              <div className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-700">
-                {profile.telegram_chat_id ? (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                ) : (
-                  <Circle className="h-4 w-4 shrink-0 text-slate-300" />
-                )}
-                <span>2. Conectar seu Telegram em 1 clique</span>
-              </div>
-              <div className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-700">
-                {deliveries.length > 0 ? (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                ) : (
-                  <Circle className="h-4 w-4 shrink-0 text-slate-300" />
-                )}
-                <span>3. Receber e favoritar editais</span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* CARTÃO DE TELEGRAM + UPGRADE */}
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          {/* TELEGRAM */}
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-md shadow-slate-200/50">
+      {/* TELEGRAM + UPGRADE PIX */}
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* TELEGRAM */}
+        <div className="rounded-lg border border-[#D8D5CB] bg-white p-5 lg:col-span-5">
           <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 text-sky-600">
-                <Send className="h-5 w-5" />
+            <div>
+              <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525961]">
+                Notificações Mobile
               </div>
-              <div>
-                <h2 className="text-base font-bold text-slate-900">Alertas no Telegram</h2>
-                <p className="text-xs text-slate-500">
-                  {profile.telegram_chat_id
-                    ? `Conectado (${profile.telegram_username ? `@${profile.telegram_username}` : "Chat vinculado"})`
-                    : "Conecte seu Telegram para receber editais no celular."}
-                </p>
-              </div>
+              <h2 className="font-editorial mt-0.5 text-xl font-medium text-[#111315]">
+                Bot do Telegram
+              </h2>
+              <p className="mt-0.5 text-xs text-[#525961]">
+                {profile.telegram_chat_id
+                  ? `Conectado (${profile.telegram_username ? `@${profile.telegram_username}` : "Chat vinculado"})`
+                  : "Vincule sua conta em 1 clique para receber alertas no celular."}
+              </p>
             </div>
             {profile.telegram_chat_id && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                Ativo
+              <span className="rounded border border-[#C6DFD4] bg-[#EFF7F3] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#0B3B2E]">
+                ATIVO
               </span>
             )}
           </div>
 
           <div className="mt-4">
             {telegramLink ? (
-              <div className="rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs text-sky-900">
-                Clique abaixo para abrir o bot no Telegram e aperte <strong>Iniciar (Start)</strong>:
+              <div className="rounded border border-[#D8D5CB] bg-[#FAFAF7] p-3 text-xs text-[#374151]">
+                Abra o link abaixo e toque em <strong>Iniciar (Start)</strong> no Telegram:
                 <a
                   href={telegramLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-700"
+                  className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded bg-[#0B3B2E] px-4 py-2 text-xs font-semibold text-[#FAFAF7] hover:bg-[#0E4F3D]"
                 >
                   Abrir Bot no Telegram
-                  <ExternalLink className="h-4 w-4" />
+                  <ExternalLink className="h-3.5 w-3.5" />
                 </a>
               </div>
             ) : (
@@ -556,64 +536,65 @@ export function DashboardClient({
                 type="button"
                 onClick={handleGenerateTelegramLink}
                 disabled={loadingTelegram}
-                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-md border border-[#111315] bg-[#111315] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#0B3B2E] hover:border-[#0B3B2E] disabled:opacity-60"
               >
                 {loadingTelegram ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Send className="h-4 w-4" />
+                  <Send className="h-3.5 w-3.5" />
                 )}
-                {profile.telegram_chat_id ? "Reconectar Telegram" : "Conectar Telegram Agora"}
+                {profile.telegram_chat_id ? "Reconectar Telegram" : "Conectar Telegram"}
               </button>
             )}
             {!isPro && (
-              <p className="mt-2 text-xs text-amber-700">
-                Obs.: Você já pode conectar agora; o disparo automático no Telegram é exclusivo do
-                Plano Pro.
+              <p className="mt-2 text-[11px] text-[#92400E]">
+                Você já pode conectar agora; o envio automático no Telegram é liberado no Plano Pro.
               </p>
             )}
           </div>
         </div>
 
-        {/* UPGRADE PIX */}
+        {/* UPGRADE PIX EM VERDE-FLORESTA */}
         <div
           id="upgrade"
-          className="relative overflow-hidden rounded-3xl border border-emerald-500/40 bg-[#0B1120] p-6 text-white shadow-xl"
+          className="flex flex-col justify-between rounded-lg border border-[#0B3B2E] bg-[#0B3B2E] p-5 text-[#FAFAF7] lg:col-span-7"
         >
-          <div className="flex items-center gap-2 text-emerald-400">
-            <Crown className="h-5 w-5" />
-            <span className="text-xs font-bold uppercase tracking-wider">
-              {isPro ? "Renovar ou Estender Plano Pro" : "Desbloqueie o Plano Pro via Pix"}
-            </span>
+          <div>
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8CE0BF]">
+              {isPro ? "Renovação via Pix" : "Plano Pro • Liberação Imediata via Pix"}
+            </div>
+            <h2 className="font-editorial mt-1 text-xl font-medium text-white">
+              Alertas em tempo real no Telegram e cobertura nos 27 estados.
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#D3E5DD]">
+              Até 10 regras simultâneas, 15 palavras-chave por regra, filtro por município e faixa
+              de valor estimado. Sem cartão de crédito e sem fidelidade.
+            </p>
           </div>
-          <p className="mt-2 text-sm text-slate-300">
-            Alertas instantâneos no Telegram, até 10 regras, 15 palavras-chave por regra, todos os
-            27 estados + filtro por valor estimado.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-3">
+          <div className="mt-4 flex flex-wrap gap-2.5">
             <CheckoutButton
               cycle="monthly"
               label="Pro Mensal — R$ 39,90 (Pix)"
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-emerald-400"
+              className="inline-flex items-center gap-2 rounded-md bg-[#F6F5F0] px-4 py-2.5 text-xs font-semibold text-[#0B3B2E] transition-colors hover:bg-white"
             />
             <CheckoutButton
               cycle="yearly"
               label="Pro Anual — R$ 349 (27% OFF)"
-              className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/50 bg-transparent px-4 py-2.5 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/10"
+              className="inline-flex items-center gap-2 rounded-md border border-white/30 bg-transparent px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-white/10"
             />
           </div>
         </div>
       </div>
 
-      {/* ABAS */}
-      <div className="mt-8 flex flex-wrap gap-2 border-b border-slate-200">
+      {/* ABAS DO WORKSPACE */}
+      <div className="mt-8 flex flex-wrap gap-6 border-b border-[#D8D5CB]">
         <button
           type="button"
           onClick={() => setTab("alerts")}
-          className={`border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+          className={`border-b-2 pb-3 text-sm font-semibold transition-colors ${
             tab === "alerts"
-              ? "border-emerald-600 text-emerald-700"
-              : "border-transparent text-slate-500 hover:text-slate-900"
+              ? "border-[#0B3B2E] text-[#0B3B2E]"
+              : "border-transparent text-[#525961] hover:text-[#111315]"
           }`}
         >
           Meus Alertas ({rules.length})
@@ -621,10 +602,10 @@ export function DashboardClient({
         <button
           type="button"
           onClick={() => setTab("feed")}
-          className={`border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+          className={`border-b-2 pb-3 text-sm font-semibold transition-colors ${
             tab === "feed"
-              ? "border-emerald-600 text-emerald-700"
-              : "border-transparent text-slate-500 hover:text-slate-900"
+              ? "border-[#0B3B2E] text-[#0B3B2E]"
+              : "border-transparent text-[#525961] hover:text-[#111315]"
           }`}
         >
           Editais Capturados ({kpis.totalCaptured})
@@ -632,10 +613,10 @@ export function DashboardClient({
         <button
           type="button"
           onClick={() => setTab("search")}
-          className={`border-b-2 px-4 py-2.5 text-sm font-semibold transition ${
+          className={`border-b-2 pb-3 text-sm font-semibold transition-colors ${
             tab === "search"
-              ? "border-emerald-600 text-emerald-700"
-              : "border-transparent text-slate-500 hover:text-slate-900"
+              ? "border-[#0B3B2E] text-[#0B3B2E]"
+              : "border-transparent text-[#525961] hover:text-[#111315]"
           }`}
         >
           Busca ao Vivo PNCP
@@ -648,19 +629,19 @@ export function DashboardClient({
           {/* FORMULÁRIO */}
           <form
             onSubmit={handleSaveRule}
-            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5"
+            className="space-y-4 rounded-lg border border-[#D8D5CB] bg-white p-5 lg:col-span-5"
           >
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
+            <div className="flex items-center justify-between border-b border-[#ECEAE2] pb-3">
+              <h3 className="flex items-center gap-2 font-editorial text-xl font-medium text-[#111315]">
                 {editingRuleId ? (
                   <>
-                    <Pencil className="h-4 w-4 text-emerald-600" />
+                    <Pencil className="h-4 w-4 text-[#0B3B2E]" />
                     Editar Alerta
                   </>
                 ) : (
                   <>
-                    <Plus className="h-4 w-4 text-emerald-600" />
-                    Novo Alerta de Licitações
+                    <Plus className="h-4 w-4 text-[#0B3B2E]" />
+                    Novo Alerta
                   </>
                 )}
               </h3>
@@ -668,9 +649,9 @@ export function DashboardClient({
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="text-xs font-semibold text-slate-500 hover:text-slate-800"
+                  className="text-xs font-semibold text-[#525961] hover:text-[#111315]"
                 >
-                  Cancelar edição
+                  Cancelar
                 </button>
               )}
             </div>
@@ -678,8 +659,8 @@ export function DashboardClient({
             {/* MODELOS PRONTOS EM 1 CLIQUE */}
             {!editingRuleId && (
               <div>
-                <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                  Modelos prontos (preenche em 1 clique):
+                <div className="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#7A828A]">
+                  Modelos prontos por nicho:
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {ALERT_PRESETS.map((preset) => (
@@ -687,9 +668,8 @@ export function DashboardClient({
                       key={preset.id}
                       type="button"
                       onClick={() => applyPreset(preset.id)}
-                      className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800"
+                      className="rounded border border-[#E2E0D8] bg-[#FAFAF7] px-2.5 py-1 text-[11px] font-medium text-[#374151] transition-colors hover:border-[#0B3B2E] hover:text-[#0B3B2E]"
                     >
-                      <span>{preset.icon}</span>
                       {preset.label}
                     </button>
                   ))}
@@ -698,7 +678,7 @@ export function DashboardClient({
             )}
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525961]">
                 Nome do alerta
               </label>
               <input
@@ -707,13 +687,13 @@ export function DashboardClient({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ex: Notebooks e Servidores SP"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-md border border-[#D8D5CB] bg-[#FAFAF7] px-3 py-2 text-sm text-[#111315] focus:border-[#0B3B2E] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Palavras-chave (separadas por vírgula — máx. {limits.maxKeywordsPerRule})
+              <label className="mb-1 block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525961]">
+                Palavras-chave (vírgula — máx. {limits.maxKeywordsPerRule})
               </label>
               <input
                 type="text"
@@ -721,26 +701,26 @@ export function DashboardClient({
                 value={keywordsText}
                 onChange={(e) => setKeywordsText(e.target.value)}
                 placeholder="Ex: notebook, computador, monitor"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-md border border-[#D8D5CB] bg-[#FAFAF7] px-3 py-2 text-sm text-[#111315] focus:border-[#0B3B2E] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Palavras negativas (opcional — exclui editais com esses termos)
+              <label className="mb-1 block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525961]">
+                Palavras negativas (opcional)
               </label>
               <input
                 type="text"
                 value={negativeText}
                 onChange={(e) => setNegativeText(e.target.value)}
                 placeholder="Ex: locação, veicular"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-md border border-[#D8D5CB] bg-[#FAFAF7] px-3 py-2 text-sm text-[#111315] focus:border-[#0B3B2E] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                Estados (UF) — máx. {limits.maxUfsPerRule} no seu plano
+              <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525961]">
+                Estados (UF) — máx. {limits.maxUfsPerRule}
               </label>
               <div className="flex flex-wrap gap-1.5">
                 {BRAZILIAN_UFS.map((uf) => {
@@ -750,10 +730,10 @@ export function DashboardClient({
                       key={uf.sigla}
                       type="button"
                       onClick={() => toggleUf(uf.sigla)}
-                      className={`rounded-lg px-2 py-1 text-xs font-semibold transition ${
+                      className={`rounded border px-2 py-1 font-mono text-[11px] font-semibold transition-colors ${
                         active
-                          ? "bg-emerald-600 text-white"
-                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                          ? "border-[#0B3B2E] bg-[#0B3B2E] text-[#FAFAF7]"
+                          : "border-[#E2E0D8] bg-[#FAFAF7] text-[#525961] hover:border-[#0B3B2E]"
                       }`}
                     >
                       {uf.sigla}
@@ -764,23 +744,23 @@ export function DashboardClient({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Municípios específicos (opcional — vazio = todo o estado)
+              <label className="mb-1 block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525961]">
+                Municípios específicos (opcional)
               </label>
               <input
                 type="text"
                 value={municipiosText}
                 onChange={(e) => setMunicipiosText(e.target.value)}
                 placeholder="Ex: São Paulo, Campinas, Santo André"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-md border border-[#D8D5CB] bg-[#FAFAF7] px-3 py-2 text-sm text-[#111315] focus:border-[#0B3B2E] focus:bg-white focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525961]">
                 Modalidades
               </label>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-1.5">
                 {PNCP_MODALIDADES.map((mod) => {
                   const active = selectedModalidades.includes(mod.id);
                   return (
@@ -788,10 +768,10 @@ export function DashboardClient({
                       key={mod.id}
                       type="button"
                       onClick={() => toggleModalidade(mod.id)}
-                      className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                      className={`rounded border px-2.5 py-1 text-xs font-medium transition-colors ${
                         active
-                          ? "border-emerald-600 bg-emerald-50 text-emerald-800"
-                          : "border-slate-200 bg-white text-slate-600"
+                          ? "border-[#0B3B2E] bg-[#EFF7F3] text-[#0B3B2E]"
+                          : "border-[#E2E0D8] bg-white text-[#525961]"
                       }`}
                     >
                       {mod.nome}
@@ -804,7 +784,7 @@ export function DashboardClient({
             {isPro && (
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1 block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525961]">
                     Valor mín. (R$)
                   </label>
                   <input
@@ -812,12 +792,12 @@ export function DashboardClient({
                     min={0}
                     value={minValue}
                     onChange={(e) => setMinValue(e.target.value)}
-                    placeholder="Ex: 10000"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    placeholder="10000"
+                    className="w-full rounded-md border border-[#D8D5CB] bg-[#FAFAF7] px-3 py-2 font-mono text-xs text-[#111315]"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1 block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#525961]">
                     Valor máx. (R$)
                   </label>
                   <input
@@ -825,35 +805,35 @@ export function DashboardClient({
                     min={0}
                     value={maxValue}
                     onChange={(e) => setMaxValue(e.target.value)}
-                    placeholder="Ex: 500000"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    placeholder="500000"
+                    className="w-full rounded-md border border-[#D8D5CB] bg-[#FAFAF7] px-3 py-2 font-mono text-xs text-[#111315]"
                   />
                 </div>
               </div>
             )}
 
             {formError && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+              <div className="rounded border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs text-[#991B1B]">
                 {formError}
               </div>
             )}
 
             {/* RESULTADO DO TESTE INSTANTÂNEO */}
             {testResult && (
-              <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-3.5 text-xs">
-                <div className="flex items-center justify-between font-bold text-sky-900">
+              <div className="rounded-md border border-[#C6DFD4] bg-[#EFF7F3] p-3.5 text-xs">
+                <div className="flex items-center justify-between font-semibold text-[#0B3B2E]">
                   <span>
-                    🧪 {testResult.totalCompativel} edital(is) compatível(is) nos últimos 5 dias
+                    {testResult.totalCompativel} edital(is) compatível(is) nos últimos 5 dias
                   </span>
                   <button
                     type="button"
                     onClick={() => setTestResult(null)}
-                    className="text-sky-600 hover:text-sky-900"
+                    className="text-[#0B3B2E] hover:text-[#111315]"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </div>
-                <p className="mt-0.5 text-[11px] text-sky-700">
+                <p className="mt-0.5 font-mono text-[11px] text-[#525961]">
                   Analisados {testResult.totalAnalisado} editais recentes do PNCP.
                 </p>
                 {testResult.sample.length > 0 && (
@@ -861,12 +841,12 @@ export function DashboardClient({
                     {testResult.sample.slice(0, 3).map((e) => (
                       <li
                         key={e.numero_controle_pncp}
-                        className="rounded-lg bg-white p-2 text-[11px] text-slate-700 shadow-2xs"
+                        className="rounded border border-[#D5E7DF] bg-white p-2 text-[11px]"
                       >
-                        <div className="font-bold text-slate-900">
+                        <div className="font-semibold text-[#111315]">
                           {e.orgao_nome} ({e.municipio ? `${e.municipio}/${e.uf}` : e.uf})
                         </div>
-                        <div className="line-clamp-1 text-slate-600">{e.objeto_compra}</div>
+                        <div className="line-clamp-1 text-[#525961]">{e.objeto_compra}</div>
                       </li>
                     ))}
                   </ul>
@@ -874,17 +854,17 @@ export function DashboardClient({
               </div>
             )}
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={handleTestRule}
                 disabled={testingRule}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+                className="flex items-center justify-center gap-1.5 rounded-md border border-[#111315] bg-white py-2.5 text-xs font-semibold text-[#111315] transition-colors hover:bg-[#111315] hover:text-white disabled:opacity-60"
               >
                 {testingRule ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <FlaskConical className="h-4 w-4 text-sky-600" />
+                  <FlaskConical className="h-3.5 w-3.5" />
                 )}
                 Testar Regra Agora
               </button>
@@ -892,12 +872,12 @@ export function DashboardClient({
               <button
                 type="submit"
                 disabled={savingRule}
-                className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                className="flex items-center justify-center gap-1.5 rounded-md bg-[#0B3B2E] py-2.5 text-xs font-semibold text-[#FAFAF7] transition-colors hover:bg-[#0E4F3D] disabled:opacity-60"
               >
                 {savingRule ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Bell className="h-4 w-4" />
+                  <Bell className="h-3.5 w-3.5" />
                 )}
                 {editingRuleId ? "Atualizar Alerta" : "Salvar Regra"}
               </button>
@@ -907,54 +887,54 @@ export function DashboardClient({
           {/* LISTA DE REGRAS */}
           <div className="space-y-3 lg:col-span-7">
             {rules.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-                <Bell className="mx-auto h-8 w-8 text-slate-400" />
-                <h3 className="mt-3 text-sm font-bold text-slate-900">
-                  Você ainda não criou nenhum alerta
+              <div className="rounded-lg border border-dashed border-[#D8D5CB] bg-white p-10 text-center">
+                <Bell className="mx-auto h-7 w-7 text-[#9CA3AF]" />
+                <h3 className="font-editorial mt-3 text-xl font-medium text-[#111315]">
+                  Nenhuma regra cadastrada
                 </h3>
-                <p className="mt-1 text-xs text-slate-500">
-                  Clique em um dos modelos prontos ao lado para preencher automaticamente ou digite
-                  suas palavras-chave.
+                <p className="mt-1 text-xs text-[#525961]">
+                  Escolha um modelo pronto no formulário ao lado ou digite suas palavras-chave para
+                  iniciar o monitoramento.
                 </p>
               </div>
             ) : (
               rules.map((rule) => (
                 <div
                   key={rule.id}
-                  className={`rounded-2xl border bg-white p-5 shadow-xs transition ${
+                  className={`rounded-lg border bg-white p-5 transition-colors ${
                     editingRuleId === rule.id
-                      ? "border-emerald-500 ring-2 ring-emerald-500/20"
-                      : "border-slate-200"
+                      ? "border-[#0B3B2E] ring-1 ring-[#0B3B2E]"
+                      : "border-[#D8D5CB]"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h4 className="text-base font-bold text-slate-900">{rule.name}</h4>
+                        <h4 className="text-base font-semibold text-[#111315]">{rule.name}</h4>
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                          className={`rounded border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
                             rule.is_active
-                              ? "bg-emerald-100 text-emerald-800"
-                              : "bg-slate-100 text-slate-500"
+                              ? "border-[#C6DFD4] bg-[#EFF7F3] text-[#0B3B2E]"
+                              : "border-[#E2E0D8] bg-[#F6F5F0] text-[#7A828A]"
                           }`}
                         >
                           {rule.is_active ? "Ativo" : "Pausado"}
                         </span>
                       </div>
 
-                      <div className="mt-2 flex flex-wrap gap-1.5">
+                      <div className="mt-2.5 flex flex-wrap gap-1.5 font-mono text-[11px]">
                         {rule.keywords.map((kw) => (
                           <span
                             key={kw}
-                            className="rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800"
+                            className="rounded border border-[#C6DFD4] bg-[#EFF7F3] px-2 py-0.5 text-[#0B3B2E]"
                           >
-                            {kw}
+                            +{kw}
                           </span>
                         ))}
                         {rule.negative_keywords.map((neg) => (
                           <span
                             key={neg}
-                            className="rounded-md bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700"
+                            className="rounded border border-[#FECACA] bg-[#FEF2F2] px-2 py-0.5 text-[#991B1B]"
                           >
                             -{neg}
                           </span>
@@ -962,7 +942,7 @@ export function DashboardClient({
                         {rule.ufs.map((uf) => (
                           <span
                             key={uf}
-                            className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700"
+                            className="rounded border border-[#D8D5CB] bg-[#FAFAF7] px-2 py-0.5 font-semibold text-[#111315]"
                           >
                             {uf}
                           </span>
@@ -970,17 +950,17 @@ export function DashboardClient({
                         {(rule.municipios ?? []).map((city) => (
                           <span
                             key={city}
-                            className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-2 py-0.5 text-xs font-medium text-sky-800"
+                            className="inline-flex items-center gap-1 rounded border border-[#D8D5CB] bg-white px-2 py-0.5 text-[#374151]"
                           >
-                            <MapPin className="h-3 w-3" />
+                            <MapPin className="h-3 w-3 text-[#0B3B2E]" />
                             {city}
                           </span>
                         ))}
                       </div>
 
                       {(rule.min_value !== null || rule.max_value !== null) && (
-                        <p className="mt-2 text-xs text-slate-500">
-                          Faixa de valor: {formatCurrencyBRL(rule.min_value)} até{" "}
+                        <p className="mt-2 font-mono text-[11px] text-[#525961]">
+                          Faixa: {formatCurrencyBRL(rule.min_value)} até{" "}
                           {formatCurrencyBRL(rule.max_value)}
                         </p>
                       )}
@@ -990,7 +970,7 @@ export function DashboardClient({
                       <button
                         type="button"
                         onClick={() => startEditRule(rule)}
-                        className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                        className="rounded p-1.5 text-[#525961] transition-colors hover:bg-[#F6F5F0] hover:text-[#111315]"
                         title="Editar regra"
                         aria-label="Editar regra"
                       >
@@ -999,14 +979,14 @@ export function DashboardClient({
                       <button
                         type="button"
                         onClick={() => handleToggleRule(rule)}
-                        className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        className="rounded border border-[#D8D5CB] px-2.5 py-1 text-xs font-medium text-[#374151] transition-colors hover:border-[#111315] hover:text-[#111315]"
                       >
                         {rule.is_active ? "Pausar" : "Ativar"}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteRule(rule.id)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                        className="rounded p-1.5 text-[#7A828A] transition-colors hover:bg-[#FEF2F2] hover:text-[#991B1B]"
                         title="Excluir regra"
                         aria-label="Excluir regra"
                       >
@@ -1024,16 +1004,15 @@ export function DashboardClient({
       {/* CONTEÚDO: MINI-CRM DE EDITAIS CAPTURADOS */}
       {tab === "feed" && (
         <div className="mt-6 space-y-4">
-          {/* BARRA DE FILTROS DO MINI-CRM */}
-          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
+          <div className="flex flex-col justify-between gap-3 rounded-lg border border-[#D8D5CB] bg-white p-4 sm:flex-row sm:items-center">
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => setFeedFilter("active")}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`rounded border px-3 py-1.5 text-xs font-semibold transition-colors ${
                   feedFilter === "active"
-                    ? "bg-slate-900 text-white"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    ? "border-[#111315] bg-[#111315] text-white"
+                    : "border-[#E2E0D8] bg-[#FAFAF7] text-[#525961] hover:text-[#111315]"
                 }`}
               >
                 Todos ({kpis.totalCaptured})
@@ -1041,10 +1020,10 @@ export function DashboardClient({
               <button
                 type="button"
                 onClick={() => setFeedFilter("saved")}
-                className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-1 rounded border px-3 py-1.5 text-xs font-semibold transition-colors ${
                   feedFilter === "saved"
-                    ? "bg-amber-500 text-slate-950"
-                    : "bg-amber-50 text-amber-800 hover:bg-amber-100"
+                    ? "border-[#B45309] bg-[#B45309] text-white"
+                    : "border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]"
                 }`}
               >
                 <Star className="h-3.5 w-3.5" />
@@ -1053,10 +1032,10 @@ export function DashboardClient({
               <button
                 type="button"
                 onClick={() => setFeedFilter("urgent")}
-                className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-1 rounded border px-3 py-1.5 text-xs font-semibold transition-colors ${
                   feedFilter === "urgent"
-                    ? "bg-red-600 text-white"
-                    : "bg-red-50 text-red-700 hover:bg-red-100"
+                    ? "border-[#991B1B] bg-[#991B1B] text-white"
+                    : "border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]"
                 }`}
               >
                 <Flame className="h-3.5 w-3.5" />
@@ -1065,10 +1044,10 @@ export function DashboardClient({
               <button
                 type="button"
                 onClick={() => setFeedFilter("dismissed")}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                className={`rounded border px-3 py-1.5 text-xs font-semibold transition-colors ${
                   feedFilter === "dismissed"
-                    ? "bg-slate-700 text-white"
-                    : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                    ? "border-[#525961] bg-[#525961] text-white"
+                    : "border-[#E2E0D8] bg-[#FAFAF7] text-[#7A828A]"
                 }`}
               >
                 Descartados
@@ -1076,144 +1055,141 @@ export function DashboardClient({
             </div>
 
             <div className="relative w-full sm:w-64">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#7A828A]" />
               <input
                 type="text"
                 value={feedSearch}
                 onChange={(e) => setFeedSearch(e.target.value)}
                 placeholder="Filtrar órgão, cidade ou objeto..."
-                className="w-full rounded-xl border border-slate-300 py-2 pl-9 pr-3 text-xs focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-md border border-[#D8D5CB] bg-[#FAFAF7] py-2 pl-9 pr-3 text-xs text-[#111315] focus:border-[#0B3B2E] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
 
           {crmNotice && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-800">
+            <div className="rounded border border-[#FDE68A] bg-[#FFFBEB] px-4 py-2.5 text-xs text-[#92400E]">
               {crmNotice}
             </div>
           )}
 
           {filteredDeliveries.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
+            <div className="rounded-lg border border-dashed border-[#D8D5CB] bg-white p-10 text-center text-sm text-[#525961]">
               Nenhum edital encontrado neste filtro.
             </div>
           ) : (
-            filteredDeliveries.map((item) => {
-              const edital = item.editais;
-              if (!edital) return null;
-              const status = item.status ?? "new";
-              const isSaved = status === "saved";
-              const isDismissed = status === "dismissed";
+            <div className="overflow-hidden rounded-lg border border-[#D8D5CB] bg-white divide-y divide-[#ECEAE2]">
+              {filteredDeliveries.map((item) => {
+                const edital = item.editais;
+                if (!edital) return null;
+                const status = item.status ?? "new";
+                const isSaved = status === "saved";
+                const isDismissed = status === "dismissed";
 
-              return (
-                <div
-                  key={item.id}
-                  className={`group relative rounded-2xl border bg-white p-5 pl-6 shadow-xs transition hover:shadow-md hover:shadow-slate-200/50 ${
-                    isSaved
-                      ? "border-amber-300 ring-1 ring-amber-200"
-                      : "border-slate-200/90 hover:border-emerald-300"
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`absolute bottom-4 left-0 top-4 w-1 rounded-r-full ${
-                      isSaved ? "bg-amber-400" : "bg-emerald-500/80 group-hover:bg-emerald-600"
+                return (
+                  <article
+                    key={item.id}
+                    className={`p-5 transition-colors hover:bg-[#FAFAF7] ${
+                      isSaved ? "bg-[#FFFDF7]" : ""
                     }`}
-                  />
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">
-                        {edital.modalidade_nome}
-                      </span>
-                      <DeadlineBadge isoDate={edital.data_encerramento_proposta} />
-                    </div>
-                    <span className="text-slate-500">
-                      {edital.municipio ? `${edital.municipio}/${edital.uf}` : edital.uf} •
-                      Publicado em {formatDateBR(edital.data_publicacao)}
-                    </span>
-                  </div>
-
-                  <h4 className="mt-2.5 flex items-center gap-1.5 text-base font-bold text-slate-900">
-                    <Building2 className="h-4 w-4 shrink-0 text-slate-400" />
-                    <span>{edital.orgao_nome}</span>
-                  </h4>
-                  <p className="mt-1 text-sm text-slate-600">{edital.objeto_compra}</p>
-
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-extrabold text-slate-900 tabular-nums">
-                        {formatCurrencyBRL(edital.valor_estimado)}
-                      </span>
-                      {item.matched_keywords.map((kw) => (
-                        <span
-                          key={kw}
-                          className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600"
-                        >
-                          #{kw}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono font-semibold uppercase tracking-wide text-[#0B3B2E]">
+                          {edital.modalidade_nome}
                         </span>
-                      ))}
+                        <DeadlineBadge isoDate={edital.data_encerramento_proposta} />
+                      </div>
+                      <span className="font-mono text-[#7A828A]">
+                        {edital.municipio ? `${edital.municipio}/${edital.uf}` : edital.uf} •{" "}
+                        {formatDateBR(edital.data_publicacao)}
+                      </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleUpdateDeliveryStatus(item.id, isSaved ? "new" : "saved")
-                        }
-                        className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
-                          isSaved
-                            ? "border-amber-300 bg-amber-50 text-amber-800"
-                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                        }`}
-                      >
-                        <Star className={`h-3.5 w-3.5 ${isSaved ? "fill-amber-400 text-amber-500" : ""}`} />
-                        {isSaved ? "Salvo" : "Salvar"}
-                      </button>
+                    <h4 className="mt-2 text-base font-semibold text-[#111315]">
+                      {edital.orgao_nome}
+                    </h4>
+                    <p className="mt-1 text-sm leading-relaxed text-[#525961]">
+                      {edital.objeto_compra}
+                    </p>
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleUpdateDeliveryStatus(item.id, isDismissed ? "new" : "dismissed")
-                        }
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-800"
-                      >
-                        {isDismissed ? (
-                          <>
-                            <RotateCcw className="h-3.5 w-3.5" />
-                            Restaurar
-                          </>
-                        ) : (
-                          <>
-                            <X className="h-3.5 w-3.5" />
-                            Descartar
-                          </>
-                        )}
-                      </button>
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#F0EFE9] pt-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-sm font-semibold text-[#111315] tabular-nums">
+                          {formatCurrencyBRL(edital.valor_estimado)}
+                        </span>
+                        {item.matched_keywords.map((kw) => (
+                          <span
+                            key={kw}
+                            className="rounded border border-[#E2E0D8] bg-[#FAFAF7] px-2 py-0.5 font-mono text-[11px] text-[#525961]"
+                          >
+                            #{kw}
+                          </span>
+                        ))}
+                      </div>
 
-                      <a
-                        href={buildWhatsappShareUrl(edital)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700"
-                      >
-                        <Share2 className="h-3.5 w-3.5" />
-                        WhatsApp
-                      </a>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleUpdateDeliveryStatus(item.id, isSaved ? "new" : "saved")
+                          }
+                          className={`inline-flex items-center gap-1 rounded border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                            isSaved
+                              ? "border-[#F59E0B] bg-[#FFFBEB] text-[#92400E]"
+                              : "border-[#D8D5CB] bg-white text-[#525961] hover:border-[#111315] hover:text-[#111315]"
+                          }`}
+                        >
+                          <Star
+                            className={`h-3.5 w-3.5 ${isSaved ? "fill-[#D97706] text-[#D97706]" : ""}`}
+                          />
+                          {isSaved ? "Salvo" : "Salvar"}
+                        </button>
 
-                      <a
-                        href={edital.link_pncp}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-600"
-                      >
-                        Abrir Edital
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </a>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleUpdateDeliveryStatus(item.id, isDismissed ? "new" : "dismissed")
+                          }
+                          className="inline-flex items-center gap-1 rounded border border-[#D8D5CB] bg-white px-2.5 py-1.5 text-xs font-medium text-[#525961] transition-colors hover:border-[#111315] hover:text-[#111315]"
+                        >
+                          {isDismissed ? (
+                            <>
+                              <RotateCcw className="h-3.5 w-3.5" />
+                              Restaurar
+                            </>
+                          ) : (
+                            <>
+                              <X className="h-3.5 w-3.5" />
+                              Descartar
+                            </>
+                          )}
+                        </button>
+
+                        <a
+                          href={buildWhatsappShareUrl(edital)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded border border-[#D8D5CB] bg-white px-2.5 py-1.5 text-xs font-medium text-[#525961] transition-colors hover:border-[#0B3B2E] hover:text-[#0B3B2E]"
+                        >
+                          <Share2 className="h-3.5 w-3.5" />
+                          WhatsApp
+                        </a>
+
+                        <a
+                          href={edital.link_pncp}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded border border-[#111315] bg-[#111315] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#0B3B2E] hover:border-[#0B3B2E]"
+                        >
+                          Abrir Edital
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </a>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              );
-            })
+                  </article>
+                );
+              })}
+            </div>
           )}
         </div>
       )}
@@ -1224,7 +1200,6 @@ export function DashboardClient({
           <LiveSearchPreview autoLoad={false} />
         </div>
       )}
-      </div>
     </div>
   );
 }
