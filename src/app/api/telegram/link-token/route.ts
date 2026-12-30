@@ -31,7 +31,7 @@ export async function POST() {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  const botUsername = process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? "RadarPNCPBot";
+  const botUsername = process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME ?? "EditaisJaBot";
   const deepLink = `https://t.me/${botUsername}?start=${token}`;
 
   return NextResponse.json({

@@ -27,14 +27,14 @@ export function BrandLogo({ theme = "light" }: BrandLogoProps) {
             isDark ? "text-[#FAFAF7]" : "text-[#111315]"
           }`}
         >
-          Radar
+          Editais
         </span>
         <span
           className={`font-mono text-[13px] font-semibold uppercase tracking-wider ${
             isDark ? "text-[#8CE0BF]" : "text-[#0B3B2E]"
           }`}
         >
-          PNCP
+          JÁ
         </span>
       </span>
     </span>

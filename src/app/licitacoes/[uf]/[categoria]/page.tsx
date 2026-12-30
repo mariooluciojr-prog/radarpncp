@@ -33,7 +33,7 @@ function resolveRoute(ufParam: string, categoriaParam: string) {
 function buildWhatsappShareUrl(edital: Edital) {
   const local = edital.municipio ? `${edital.municipio}/${edital.uf}` : edital.uf;
   const text = [
-    `📡 *Licitação encontrada no RadarPNCP*`,
+    `📡 *Licitação encontrada no EditaisJá*`,
     `🏛 *Órgão:* ${edital.orgao_nome} (${local})`,
     `💰 *Valor estimado:* ${formatCurrencyBRL(edital.valor_estimado)}`,
     `📝 *Objeto:* ${edital.objeto_compra.slice(0, 220)}`,

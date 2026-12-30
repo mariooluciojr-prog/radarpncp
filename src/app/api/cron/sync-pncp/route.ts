@@ -200,7 +200,7 @@ async function runSync(request: Request) {
     let renewalRemindersSent = 0;
     const nowIso = new Date().toISOString();
     const inThreeDaysIso = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://radarpncp-xi.vercel.app";
+    const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://editaisja.com.br").replace(/\/+$/, "");
 
     const expiringQuery = await admin
       .from("profiles")
@@ -228,7 +228,7 @@ async function runSync(request: Request) {
           const okTg = await sendTelegramMessage(
             prof.telegram_chat_id,
             [
-              `⏳ <b>Seu Plano RadarPNCP Pro vence ${dayText} (${formatDateBR(prof.plan_expires_at)})</b>`,
+              `⏳ <b>Seu Plano EditaisJá Pro vence ${dayText} (${formatDateBR(prof.plan_expires_at)})</b>`,
               "",
               "Como o pagamento é via Pix (sem cobrança surpresa no cartão), avisamos antes para seus alertas em tempo real não pararem.",
               "",

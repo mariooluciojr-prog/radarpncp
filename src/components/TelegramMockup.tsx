@@ -8,10 +8,10 @@ export function TelegramMockup() {
       <div className="flex items-center justify-between border-b border-[#E8E6DE] bg-[#111315] px-4 py-2.5 text-white">
         <div className="flex items-center gap-2.5">
           <span className="flex h-6 w-6 items-center justify-center rounded bg-[#0B3B2E] font-mono text-[10px] font-semibold text-[#8CE0BF]">
-            RP
+            EJ
           </span>
           <div>
-            <div className="text-xs font-semibold leading-none">RadarPNCP Alertas</div>
+            <div className="text-xs font-semibold leading-none">EditaisJá Alertas</div>
             <div className="mt-0.5 font-mono text-[10px] text-[#9CA3AF]">
               Telegram Bot • Exemplo real
             </div>

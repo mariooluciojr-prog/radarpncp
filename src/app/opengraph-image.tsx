@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "RadarPNCP — Inteligência e Alertas de Licitações Públicas no Telegram";
+export const alt = "EditaisJá — Inteligência e Alertas de Licitações Públicas no Telegram";
 
 export const size = {
   width: 1200,
@@ -47,8 +47,8 @@ export default function OpenGraphImage() {
               </svg>
             </div>
             <div style={{ fontSize: 34, fontWeight: 700, display: "flex", gap: 4 }}>
-              <span>Radar</span>
-              <span style={{ color: "#0B3B2E" }}>PNCP</span>
+              <span>Editais</span>
+              <span style={{ color: "#0B3B2E" }}>JÁ</span>
             </div>
           </div>
 
@@ -93,7 +93,7 @@ export default function OpenGraphImage() {
             <span>5.570 Municípios</span>
             <span style={{ color: "#0B3B2E", fontWeight: 700 }}>Grátis ou R$ 39,90/mês no Pix</span>
           </div>
-          <span style={{ color: "#111315", fontWeight: 600 }}>radarpncp</span>
+          <span style={{ color: "#111315", fontWeight: 600 }}>editaisja.com.br</span>
         </div>
       </div>
     ),

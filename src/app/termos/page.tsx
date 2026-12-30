@@ -7,7 +7,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 export const metadata: Metadata = {
   title: "Termos de Uso",
   description:
-    "Termos e condições de uso da plataforma RadarPNCP para monitoramento de licitações públicas.",
+    "Termos e condições de uso da plataforma EditaisJá para monitoramento de licitações públicas.",
 };
 
 export default async function TermosPage() {
@@ -31,7 +31,7 @@ export default async function TermosPage() {
             Documento Legal
           </div>
           <h1 className="font-editorial mt-2 text-3xl font-medium tracking-tight text-[#111315] sm:text-4xl">
-            Termos de Uso — RadarPNCP
+            Termos de Uso — EditaisJá
           </h1>
           <p className="mt-2 font-mono text-xs text-[#7A828A]">
             Última atualização: Dezembro de 2026
@@ -46,10 +46,10 @@ export default async function TermosPage() {
               1. Objeto e Independência
             </h2>
             <p className="mt-2">
-              O <strong>RadarPNCP</strong> é uma plataforma privada e independente de tecnologia que
+              O <strong>EditaisJá</strong> é uma plataforma privada e independente de tecnologia que
               monitora e organiza informações públicas de contratações disponibilizadas pela API
               oficial do Portal Nacional de Contratações Públicas (PNCP — gov.br, instituído pela
-              Lei nº 14.133/2021). O RadarPNCP <strong>não possui vínculo governamental</strong> e
+              Lei nº 14.133/2021). O EditaisJá <strong>não possui vínculo governamental</strong> e
               não representa nenhum órgão público.
             </p>
           </section>
@@ -72,7 +72,7 @@ export default async function TermosPage() {
               3. Planos, Pagamentos via Pix e Renovação
             </h2>
             <p className="mt-2">
-              O RadarPNCP oferece um <strong>Plano Starter Grátis</strong> com limites reduzidos e o{" "}
+              O EditaisJá oferece um <strong>Plano Starter Grátis</strong> com limites reduzidos e o{" "}
               <strong>Plano Pro</strong> (mensal ou anual), pago via Pix através do Mercado Pago. Os
               pagamentos via Pix não geram cobrança automática em cartão de crédito: ao término do
               período contratado (30 ou 365 dias), o usuário decide livremente se deseja renovar ou

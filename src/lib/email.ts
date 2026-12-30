@@ -24,7 +24,7 @@ export async function sendEditaisDigestEmail(params: {
   items: DigestItem[];
 }): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM ?? "RadarPNCP <onboarding@resend.dev>";
+  const from = process.env.EMAIL_FROM ?? "EditaisJá <onboarding@resend.dev>";
 
   if (!apiKey || params.items.length === 0) {
     return false;
@@ -67,13 +67,13 @@ export async function sendEditaisDigestEmail(params: {
     })
     .join("");
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://radarpncp.vercel.app";
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://editaisja.com.br").replace(/\/+$/, "");
   const greeting = params.userName ? `Olá, ${escapeHtml(params.userName)}` : "Olá";
 
   const html = `
     <div style="font-family:Arial,sans-serif;max-width:640px;margin:0 auto;padding:20px;background:#f8fafc;">
       <div style="background:#0f172a;color:#ffffff;padding:20px 24px;border-radius:12px;margin-bottom:20px;">
-        <div style="font-size:18px;font-weight:700;">📡 RadarPNCP</div>
+        <div style="font-size:18px;font-weight:700;">📡 EditaisJá</div>
         <div style="font-size:14px;color:#cbd5e1;margin-top:4px;">
           ${greeting}! Encontramos <strong>${params.items.length}</strong> novo(s) edital(is) para os seus filtros.
         </div>
@@ -94,7 +94,7 @@ export async function sendEditaisDigestEmail(params: {
     body: JSON.stringify({
       from,
       to: [params.to],
-      subject: `[RadarPNCP] ${params.items.length} nova(s) licitação(ões) encontrada(s)`,
+      subject: `[EditaisJá] ${params.items.length} nova(s) licitação(ões) encontrada(s)`,
       html,
     }),
   });
@@ -118,18 +118,18 @@ export async function sendRenewalReminderEmail(params: {
   expiresAt: string;
 }): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM ?? "RadarPNCP <onboarding@resend.dev>";
+  const from = process.env.EMAIL_FROM ?? "EditaisJá <onboarding@resend.dev>";
 
   if (!apiKey) return false;
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://radarpncp-xi.vercel.app";
+  const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://editaisja.com.br").replace(/\/+$/, "");
   const greeting = params.userName ? `Olá, ${escapeHtml(params.userName)}` : "Olá";
   const dayLabel = params.daysLeft <= 1 ? "amanhã" : `em ${params.daysLeft} dias`;
 
   const html = `
     <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;background:#f8fafc;">
       <div style="background:#070B14;color:#ffffff;padding:24px;border-radius:14px;">
-        <div style="font-size:18px;font-weight:700;">📡 RadarPNCP Pro</div>
+        <div style="font-size:18px;font-weight:700;">📡 EditaisJá Pro</div>
         <h2 style="font-size:20px;margin:14px 0 8px 0;color:#ffffff;">
           ${greeting}, seu Plano Pro vence ${dayLabel}
         </h2>
@@ -154,7 +154,7 @@ export async function sendRenewalReminderEmail(params: {
     body: JSON.stringify({
       from,
       to: [params.to],
-      subject: `[RadarPNCP] Seu Plano Pro vence ${dayLabel} — renove em 10s via Pix`,
+      subject: `[EditaisJá] Seu Plano Pro vence ${dayLabel} — renove em 10s via Pix`,
       html,
     }),
   });

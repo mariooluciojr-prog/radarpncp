@@ -2,7 +2,10 @@ import type { MetadataRoute } from "next";
 import { BRAZILIAN_UFS, SEO_CATEGORIES } from "@/lib/constants";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://radarpncp-xi.vercel.app";
+  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://editaisja.com.br").replace(
+    /\/+$/,
+    ""
+  );
   const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [

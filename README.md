@@ -1,4 +1,4 @@
-# RadarPNCP — Monitor Automático de Licitações Públicas (Micro-SaaS)
+# EditaisJá — Monitor Automático de Licitações Públicas (Micro-SaaS)
 
 Micro-SaaS completo em **Next.js 15 (App Router) + TypeScript + Tailwind CSS + Supabase** que monitora a API pública oficial do **PNCP** (Portal Nacional de Contratações Públicas), envia alertas filtrados no **Telegram** e **E-mail**, gera **216 páginas de SEO programático** e cobra assinatura via **Pix (Mercado Pago)** com custo inicial **R$ 0,00**.
 

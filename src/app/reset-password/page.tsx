@@ -78,7 +78,7 @@ export default function ResetPasswordPage() {
             Definir nova senha
           </h1>
           <p className="mt-1.5 text-sm text-[#525961]">
-            Escolha uma nova senha segura para acessar seu painel do RadarPNCP.
+            Escolha uma nova senha segura para acessar seu painel do EditaisJá.
           </p>
 
           {done ? (

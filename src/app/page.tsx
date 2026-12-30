@@ -11,7 +11,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 const FAQ_ITEMS = [
   {
     q: "Serve para MEI e pequenas empresas que estão começando agora?",
-    a: "Sim. O RadarPNCP foi desenhado justamente para MEIs, MEs e EPPs. Por padrão, monitoramos Pregão Eletrônico e Dispensa de Licitação — modalidade mais ágil e ideal para quem está dando os primeiros passos nas vendas públicas.",
+    a: "Sim. O EditaisJá foi desenhado justamente para MEIs, MEs e EPPs. Por padrão, monitoramos Pregão Eletrônico e Dispensa de Licitação — modalidade mais ágil e ideal para quem está dando os primeiros passos nas vendas públicas.",
   },
   {
     q: "De onde vêm os editais? Os dados são oficiais?",
@@ -278,7 +278,7 @@ export default async function HomePage() {
                       Raio-X de Itens, Selo Exclusivo ME/EPP e Mini-CRM
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-[#525961]">
-                      Sem sair do RadarPNCP, abra o <strong>Raio-X do Edital</strong> para ver todos
+                      Sem sair do EditaisJá, abra o <strong>Raio-X do Edital</strong> para ver todos
                       os itens, valores unitários, PDFs oficiais, selo de{" "}
                       <strong>Exclusividade ME/EPP (LC 123/2006)</strong> e checklist de certidões.
                     </p>
@@ -321,7 +321,7 @@ export default async function HomePage() {
               </h2>
             </div>
             <p className="max-w-sm text-sm text-[#D3E5DD]">
-              Compare o RadarPNCP com a consulta manual no portal do governo e com suítes
+              Compare o EditaisJá com a consulta manual no portal do governo e com suítes
               corporativas tradicionais.
             </p>
           </div>
@@ -334,7 +334,7 @@ export default async function HomePage() {
                   <th className="px-4 py-4 text-center font-medium">PNCP Manual</th>
                   <th className="px-4 py-4 text-center font-medium">Suítes Tradicionais</th>
                   <th className="bg-white/10 px-5 py-4 text-center font-semibold text-white">
-                    RadarPNCP
+                    EditaisJá
                   </th>
                 </tr>
               </thead>
@@ -582,7 +582,7 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-[#6B7280] sm:flex-row">
-            <span>© {new Date().getFullYear()} RadarPNCP. Todos os direitos reservados.</span>
+            <span>© {new Date().getFullYear()} EditaisJá. Todos os direitos reservados.</span>
             <span>Inteligência em licitações públicas no Brasil.</span>
           </div>
         </div>

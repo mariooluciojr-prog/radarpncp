@@ -7,7 +7,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 export const metadata: Metadata = {
   title: "Política de Privacidade (LGPD)",
   description:
-    "Como o RadarPNCP trata, protege e respeita os seus dados pessoais conforme a LGPD (Lei 13.709/2018).",
+    "Como o EditaisJá trata, protege e respeita os seus dados pessoais conforme a LGPD (Lei 13.709/2018).",
 };
 
 export default async function PrivacidadePage() {

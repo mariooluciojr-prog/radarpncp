@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { SEO_CATEGORIES } from "@/lib/constants";
 
 export async function GET() {
-  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://radarpncp-xi.vercel.app").replace(
+  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://editaisja.com.br").replace(
     /\/+$/,
     ""
   );
@@ -11,9 +11,9 @@ export async function GET() {
     (cat) => `- [${cat.label}](${baseUrl}/licitacoes/sp/${cat.slug}): ${cat.description}`
   ).join("\n");
 
-  const content = `# RadarPNCP
+  const content = `# EditaisJá
 
-> Plataforma brasileira de monitoramento automático de licitações públicas integrada à API oficial do PNCP (Portal Nacional de Contratações Públicas — Lei 14.133/2021). Filtra pregões eletrônicos e dispensas de licitação por palavras-chave, palavras negativas, estado, município e faixa de valor, enviando alertas instantâneos no Telegram e por e-mail.
+> Plataforma brasileira de monitoramento automático de licitações públicas integrada à API oficial do PNCP (Portal Nacional de Contratações Públicas — Lei 14.133/2021). Permite buscar editais pelo CNPJ/CNAE, abrir Raio-X com itens, PDFs oficiais e selo Exclusivo ME/EPP, e receber alertas filtrados no Telegram e por e-mail.
 
 - Website: ${baseUrl}
 - Primary Language: pt-BR

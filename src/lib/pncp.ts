@@ -121,7 +121,7 @@ export async function fetchPncpPublicacoes(
         method: "GET",
         headers: {
           Accept: "application/json",
-          "User-Agent": "RadarPNCP/1.0 (+https://radarpncp.vercel.app)",
+          "User-Agent": "EditaisJa/1.0 (+https://editaisja.com.br)",
         },
         signal: controller.signal,
         next: { revalidate: 900 },
@@ -300,7 +300,7 @@ export async function fetchPncpEditalDetails(
   const base = `https://pncp.gov.br/api/pncp/v1/orgaos/${coords.cnpj}/compras/${coords.ano}/${coords.sequencial}`;
   const headers = {
     Accept: "application/json",
-    "User-Agent": "RadarPNCP/1.0 (+https://radarpncp-xi.vercel.app)",
+    "User-Agent": "EditaisJa/1.0 (+https://editaisja.com.br)",
   };
 
   const fetchWithTimeout = async (url: string) => {

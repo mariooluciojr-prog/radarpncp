@@ -10,7 +10,7 @@ jobs:
   sync-pncp:
     runs-on: ubuntu-latest
     steps:
-      - name: Disparar sincronização do RadarPNCP
+      - name: Disparar sincronização do EditaisJá
         run: |
           response=$(curl -sS -w "\n%{http_code}" -X POST "${{ secrets.APP_URL }}/api/cron/sync-pncp" \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \

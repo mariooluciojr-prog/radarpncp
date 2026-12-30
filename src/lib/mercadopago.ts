@@ -29,7 +29,7 @@ export async function createMercadoPagoPixPayment(params: {
 
   const plan = PLAN_PRICING[params.cycle];
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-  const [firstName, ...rest] = (params.fullName || "Cliente RadarPNCP").trim().split(" ");
+  const [firstName, ...rest] = (params.fullName || "Cliente EditaisJá").trim().split(" ");
   const lastName = rest.join(" ") || "Brasil";
 
   const idempotencyKey = crypto.randomUUID();

@@ -105,7 +105,9 @@ export function DashboardClient({
   useEffect(() => {
     if (initialRules.length > 0) return;
     try {
-      const raw = localStorage.getItem("radarpncp_cnpj_draft");
+      const raw =
+        localStorage.getItem("editaisja_cnpj_draft") ??
+        localStorage.getItem("radarpncp_cnpj_draft");
       if (!raw) return;
       const draft = JSON.parse(raw) as {
         name?: string;
@@ -120,6 +122,7 @@ export function DashboardClient({
       if (draft.uf && draft.uf.length === 2) setSelectedUfs([draft.uf]);
       if (draft.municipio) setMunicipiosText(draft.municipio);
       setCnpjAppliedNote("Sugestão carregada automaticamente do CNPJ consultado na página inicial.");
+      localStorage.removeItem("editaisja_cnpj_draft");
       localStorage.removeItem("radarpncp_cnpj_draft");
     } catch {
       // Ignora erro de storage
@@ -432,7 +435,7 @@ export function DashboardClient({
   function buildWhatsappShareUrl(edital: Edital) {
     const local = edital.municipio ? `${edital.municipio}/${edital.uf}` : edital.uf;
     const text = [
-      `📡 *Licitação encontrada no RadarPNCP*`,
+      `📡 *Licitação encontrada no EditaisJá*`,
       `🏛 *Órgão:* ${edital.orgao_nome} (${local})`,
       `💰 *Valor estimado:* ${formatCurrencyBRL(edital.valor_estimado)}`,
       `📅 *Encerramento:* ${formatDateBR(edital.data_encerramento_proposta)}`,

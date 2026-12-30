@@ -60,13 +60,13 @@ export const PLAN_PRICING = {
     amount: 39.9,
     days: 30,
     label: "Plano Pro Mensal",
-    description: "RadarPNCP Pro — 30 dias de alertas automáticos no Telegram e E-mail",
+    description: "EditaisJá Pro — 30 dias de alertas automáticos no Telegram e E-mail",
   },
   yearly: {
     amount: 349.0,
     days: 365,
     label: "Plano Pro Anual (27% OFF)",
-    description: "RadarPNCP Pro — 12 meses de alertas automáticos no Telegram e E-mail",
+    description: "EditaisJá Pro — 12 meses de alertas automáticos no Telegram e E-mail",
   },
 } as const;
 

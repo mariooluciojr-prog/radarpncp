@@ -169,7 +169,7 @@ export function LiveSearchPreview({
 
       try {
         localStorage.setItem(
-          "radarpncp_cnpj_draft",
+          "editaisja_cnpj_draft",
           JSON.stringify({
             name: prof.suggestedRuleName,
             keywords: prof.suggestedKeywords,
@@ -221,7 +221,7 @@ export function LiveSearchPreview({
   function buildWhatsappShareUrl(edital: Edital) {
     const local = edital.municipio ? `${edital.municipio}/${edital.uf}` : edital.uf;
     const text = [
-      `📡 *Oportunidade de Licitação (RadarPNCP)*`,
+      `📡 *Oportunidade de Licitação (EditaisJá)*`,
       `🏛 *Órgão:* ${edital.orgao_nome} (${local})`,
       `💰 *Valor estimado:* ${formatCurrencyBRL(edital.valor_estimado)}`,
       `📝 *Objeto:* ${edital.objeto_compra.slice(0, 220)}`,

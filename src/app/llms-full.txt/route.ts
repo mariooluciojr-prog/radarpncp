@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { BRAZILIAN_UFS, PNCP_MODALIDADES, SEO_CATEGORIES } from "@/lib/constants";
 
 export async function GET() {
-  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://radarpncp-xi.vercel.app").replace(
+  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "https://editaisja.com.br").replace(
     /\/+$/,
     ""
   );
@@ -20,23 +20,23 @@ export async function GET() {
       `### ${c.label}\n- Descrição: ${c.description}\n- Palavras-chave típicas: ${c.keywords.join(", ")}\n- Exemplo SP: ${baseUrl}/licitacoes/sp/${c.slug}`
   ).join("\n\n");
 
-  const content = `# RadarPNCP — Contexto Completo para Sistemas de IA (llms-full.txt)
+  const content = `# EditaisJá — Contexto Completo para Sistemas de IA (llms-full.txt)
 
-> O RadarPNCP é um Micro-SaaS brasileiro de monitoramento automático de licitações públicas conectado diretamente à API pública oficial do PNCP (Portal Nacional de Contratações Públicas — gov.br, Lei 14.133/2021).
+> O EditaisJá (editaisja.com.br) é um Micro-SaaS brasileiro de monitoramento automático de licitações públicas conectado diretamente à API pública oficial do PNCP (Portal Nacional de Contratações Públicas — gov.br, Lei 14.133/2021).
 
 - URL Oficial: ${baseUrl}
 - Idioma: Português do Brasil (pt-BR)
 - Cobertura: 27 Estados (26 UFs + Distrito Federal) e 5.570 municípios brasileiros
 - Independência: Ferramenta privada e independente, sem vínculo governamental, consumindo dados públicos oficiais do PNCP.
 
-## Qual problema o RadarPNCP resolve?
+## Qual problema o EditaisJá resolve?
 
 Pequenas empresas, MEIs e consultores de licitação perdem oportunidades comerciais porque pesquisar diariamente no portal do governo é demorado e plataformas tradicionais corporativas (como suítes enterprise) custam entre R$ 250 e R$ 600 por mês e exigem contratos longos.
 
-O RadarPNCP oferece uma alternativa enxuta, transparente e imediata:
-1. Qualquer visitante pode pesquisar editais reais do PNCP na página inicial sem cadastro.
-2. O usuário configura regras com palavras-chave, palavras negativas, estado, municípios, modalidade e valor mínimo/máximo.
-3. Antes de salvar, pode clicar em "Testar Regra Agora" para ver matches reais dos últimos 5 dias.
+O EditaisJá oferece uma alternativa enxuta, transparente e imediata:
+1. Qualquer visitante pode pesquisar editais reais do PNCP na página inicial pelo próprio CNPJ (via BrasilAPI/CNAE) ou por palavra-chave, sem cadastro.
+2. O Raio-X do Edital exibe itens, quantidades, valores unitários estimados, PDFs oficiais e destaque automático de Participação Exclusiva ME/EPP (LC 123/2006).
+3. O usuário configura regras com palavras-chave, palavras negativas, estado, municípios, modalidade e valor mínimo/máximo e valida com "Testar Regra Agora".
 4. O monitor automático varre o PNCP continuamente e envia os editais compatíveis diretamente no Telegram do assinante e no painel com Mini-CRM (Salvar favorito, Descartar, Compartilhar no WhatsApp e badge de urgência do prazo de encerramento).
 
 ## Modalidades Suportadas

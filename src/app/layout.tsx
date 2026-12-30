@@ -1,20 +1,22 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
-const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "https://radarpncp-xi.vercel.app").replace(
+const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "https://editaisja.com.br").replace(
   /\/+$/,
   ""
 );
 
-const SITE_TITLE = "RadarPNCP — Alertas de Licitações do PNCP no Telegram";
+const TELEGRAM_BOT = process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME?.replace(/^@/, "");
+
+const SITE_TITLE = "EditaisJá — Alertas de Licitações do PNCP no Telegram";
 const SITE_DESCRIPTION =
-  "Monitore pregões eletrônicos e dispensas direto da API oficial do PNCP. Receba alertas filtrados no Telegram a partir de R$ 0.";
+  "Monitore pregões eletrônicos e dispensas direto da API oficial do PNCP. Busque pelo CNPJ e receba alertas no Telegram a partir de R$ 0.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
   title: {
     default: SITE_TITLE,
-    template: "%s | RadarPNCP",
+    template: "%s | EditaisJá",
   },
   description: SITE_DESCRIPTION,
   alternates: {
@@ -24,7 +26,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "pt_BR",
     url: APP_URL,
-    siteName: "RadarPNCP",
+    siteName: "EditaisJá",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
   },
@@ -34,7 +36,9 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
   },
   keywords: [
+    "EditaisJá",
     "licitações públicas",
+    "editais abertos",
     "PNCP",
     "alerta de licitações",
     "pregão eletrônico",
@@ -50,9 +54,10 @@ const STRUCTURED_DATA = {
     {
       "@type": "Organization",
       "@id": `${APP_URL}/#organization`,
-      name: "RadarPNCP",
+      name: "EditaisJá",
       url: APP_URL,
       logo: `${APP_URL}/icon.svg`,
+      sameAs: TELEGRAM_BOT ? [`https://t.me/${TELEGRAM_BOT}`] : [APP_URL],
       description:
         "Plataforma brasileira independente de monitoramento e alertas inteligentes de licitações públicas integrada à API oficial do PNCP (Lei 14.133/2021).",
       areaServed: {
@@ -64,7 +69,7 @@ const STRUCTURED_DATA = {
       "@type": "WebSite",
       "@id": `${APP_URL}/#website`,
       url: APP_URL,
-      name: "RadarPNCP",
+      name: "EditaisJá",
       inLanguage: "pt-BR",
       publisher: { "@id": `${APP_URL}/#organization` },
       potentialAction: {
@@ -76,7 +81,7 @@ const STRUCTURED_DATA = {
     {
       "@type": "SoftwareApplication",
       "@id": `${APP_URL}/#software`,
-      name: "RadarPNCP",
+      name: "EditaisJá",
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web, Telegram",
       inLanguage: "pt-BR",

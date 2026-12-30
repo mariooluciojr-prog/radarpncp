@@ -95,7 +95,7 @@ export async function POST(request: Request) {
       await sendTelegramMessage(
         currentProfile.telegram_chat_id,
         [
-          "🎉 <b>Plano RadarPNCP Pro ativado!</b>",
+          "🎉 <b>Plano EditaisJá Pro ativado!</b>",
           "",
           "Seu pagamento via Pix foi confirmado. Agora você tem alertas em tempo real, até 10 regras de monitoramento e cobertura em todos os 27 estados.",
         ].join("\n")
@@ -109,7 +109,7 @@ export async function POST(request: Request) {
       await sendTelegramMessage(
         adminChatId,
         [
-          "💰 <b>Nova Venda Confirmada — RadarPNCP!</b>",
+          "💰 <b>Nova Venda Confirmada — EditaisJá!</b>",
           "",
           `📦 <b>Plano:</b> ${PLAN_PRICING[cycle].label}`,
           `💵 <b>Valor:</b> R$ ${amount.toFixed(2).replace(".", ",")}`,

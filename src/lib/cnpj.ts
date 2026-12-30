@@ -239,7 +239,7 @@ async function fetchFromBrasilApi(cnpj: string): Promise<CnpjProfile | null> {
 
   try {
     const res = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cnpj}`, {
-      headers: { Accept: "application/json", "User-Agent": "RadarPNCP/1.0" },
+      headers: { Accept: "application/json", "User-Agent": "EditaisJa/1.0" },
       signal: controller.signal,
       next: { revalidate: 86400 },
     });
@@ -303,7 +303,7 @@ async function fetchFromReceitaWs(cnpj: string): Promise<CnpjProfile | null> {
 
   try {
     const res = await fetch(`https://receitaws.com.br/v1/cnpj/${cnpj}`, {
-      headers: { Accept: "application/json", "User-Agent": "RadarPNCP/1.0" },
+      headers: { Accept: "application/json", "User-Agent": "EditaisJa/1.0" },
       signal: controller.signal,
       next: { revalidate: 86400 },
     });

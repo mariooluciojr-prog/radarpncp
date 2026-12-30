@@ -41,10 +41,10 @@ export async function POST(request: Request) {
       await sendTelegramMessage(
         chatId,
         [
-          "👋 <b>Bem-vindo ao RadarPNCP!</b>",
+          "👋 <b>Bem-vindo ao EditaisJá!</b>",
           "",
           "Para conectar sua conta e receber alertas automáticos de licitações:",
-          "1. Acesse seu painel no RadarPNCP",
+          "1. Acesse seu painel no EditaisJá",
           '2. Clique em <b>"Conectar Telegram"</b>',
           "3. Abra o link gerado por lá para vincular automaticamente.",
         ].join("\n")
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
     if (error || !profile) {
       await sendTelegramMessage(
         chatId,
-        "❌ Link de conexão inválido ou já utilizado. Gere um novo link no painel do RadarPNCP."
+        "❌ Link de conexão inválido ou já utilizado. Gere um novo link no painel do EditaisJá."
       );
       return NextResponse.json({ ok: true });
     }
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
     ) {
       await sendTelegramMessage(
         chatId,
-        "⏰ Este link expirou. Volte ao painel do RadarPNCP e clique em 'Conectar Telegram' novamente."
+        "⏰ Este link expirou. Volte ao painel do EditaisJá e clique em 'Conectar Telegram' novamente."
       );
       return NextResponse.json({ ok: true });
     }
@@ -111,13 +111,13 @@ export async function POST(request: Request) {
     if (!profile) {
       await sendTelegramMessage(
         chatId,
-        "ℹ️ Este chat ainda não está vinculado a nenhuma conta RadarPNCP."
+        "ℹ️ Este chat ainda não está vinculado a nenhuma conta EditaisJá."
       );
     } else {
       await sendTelegramMessage(
         chatId,
         [
-          "📡 <b>Status do RadarPNCP</b>",
+          "📡 <b>Status do EditaisJá</b>",
           `Conta: <code>${profile.email}</code>`,
           `Plano: <b>${profile.plan.toUpperCase()}</b>`,
         ].join("\n")

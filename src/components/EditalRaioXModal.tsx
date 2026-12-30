@@ -96,7 +96,7 @@ export function EditalRaioXModal({ edital, onClose }: EditalRaioXModalProps) {
 
   const local = edital.municipio ? `${edital.municipio}/${edital.uf}` : edital.uf;
   const whatsappText = [
-    `📡 *Raio-X de Licitação (RadarPNCP)*`,
+    `📡 *Raio-X de Licitação (EditaisJá)*`,
     `🏛 *Órgão:* ${edital.orgao_nome} (${local})`,
     `💰 *Valor estimado:* ${formatCurrencyBRL(edital.valor_estimado)}`,
     `📅 *Encerramento:* ${formatDateBR(edital.data_encerramento_proposta)}`,
