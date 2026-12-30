@@ -3,7 +3,8 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2, Mail, Radio } from "lucide-react";
+import { Loader2, Mail } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { createClient } from "@/lib/supabase/client";
 
 function LoginForm() {
@@ -70,13 +71,8 @@ function LoginForm() {
   return (
     <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-7 shadow-lg shadow-slate-200/60">
       <div className="mb-6 text-center">
-        <Link href="/" className="inline-flex items-center gap-2 font-bold text-slate-900">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white">
-            <Radio className="h-5 w-5" />
-          </span>
-          <span className="text-xl">
-            Radar<span className="text-emerald-600">PNCP</span>
-          </span>
+        <Link href="/" className="inline-flex items-center justify-center">
+          <BrandLogo theme="light" />
         </Link>
         <h1 className="mt-4 text-2xl font-bold text-slate-900">
           {mode === "signup" ? "Crie sua conta grátis" : "Acesse seu painel"}

@@ -1,19 +1,24 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  BellRing,
+  ArrowUpRight,
   Check,
   ChevronDown,
+  Clock,
   Filter,
+  Globe2,
+  MapPin,
   Minus,
-  Radar,
   Send,
+  Share2,
   ShieldCheck,
+  Star,
   X,
-  Zap,
 } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { LiveSearchPreview } from "@/components/LiveSearchPreview";
 import { Navbar } from "@/components/Navbar";
+import { PricingSection } from "@/components/PricingSection";
 import { TelegramMockup } from "@/components/TelegramMockup";
 import { SEO_CATEGORIES } from "@/lib/constants";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -21,206 +26,348 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 const FAQ_ITEMS = [
   {
     q: "Serve para MEI e pequenas empresas que estão começando agora?",
-    a: "Sim! O RadarPNCP foi desenhado justamente para MEIs, MEs e EPPs. Por padrão, já monitoramos Pregão Eletrônico e Dispensa de Licitação (que costuma ter menos burocracia e valores ideais para pequenos fornecedores).",
+    a: "Sim. O RadarPNCP foi desenhado justamente para MEIs, MEs e EPPs. Por padrão, monitoramos Pregão Eletrônico e Dispensa de Licitação — modalidade mais ágil e ideal para quem está dando os primeiros passos nas vendas públicas.",
   },
   {
-    q: "De onde vêm os editais? Os dados são confiáveis?",
-    a: "Todos os dados vêm diretamente da API pública oficial do PNCP (Portal Nacional de Contratações Públicas — gov.br). Cada alerta traz o link oficial direto para o edital no portal do governo.",
+    q: "De onde vêm os editais? Os dados são oficiais?",
+    a: "Todos os editais são consultados diretamente na API pública oficial do PNCP (Portal Nacional de Contratações Públicas — gov.br, instituído pela Lei 14.133/2021). Cada alerta traz o link direto para o edital oficial no portal do governo.",
   },
   {
     q: "Preciso cadastrar cartão de crédito para usar ou assinar o Pro?",
-    a: "Não. O Plano Grátis não pede nenhum dado financeiro. Quando quiser ativar o Plano Pro (R$ 39,90/mês ou R$ 349/ano), o pagamento é feito via Pix com liberação automática em segundos — sem cobrança surpresa no cartão.",
+    a: "Não. O Plano Grátis não exige nenhum dado financeiro. Quando decidir ativar o Plano Pro (R$ 39,90/mês ou R$ 349/ano), o pagamento é feito via Pix pelo Mercado Pago com liberação automática em segundos — sem cobranças automáticas surpresa.",
   },
   {
-    q: "Qual a diferença do Plano Grátis para o Plano Pro?",
-    a: "No Grátis você monitora 1 regra (2 palavras-chave e 1 estado) com painel e e-mail. No Pro você libera alertas em tempo real no Telegram, até 10 regras, 15 palavras-chave + palavras negativas, todos os 27 estados, filtro por município e filtro por faixa de valor.",
+    q: "Como evito receber alertas de editais que não servem para minha empresa?",
+    a: "Você combina palavras-chave específicas, palavras negativas (ex.: excluir 'locação' ou 'veicular'), filtro por estado e municípios exatos, faixa de valor estimado e ainda pode clicar em 'Testar Regra Agora' antes de salvar.",
   },
   {
-    q: "Como evito receber editais que não têm nada a ver com meu negócio?",
-    a: "Você pode combinar palavras-chave específicas, palavras negativas (ex.: excluir 'locação' ou 'veicular'), filtrar apenas pela sua cidade/estado, escolher as modalidades e ainda clicar em 'Testar regra agora' antes de salvar.",
+    q: "Qual a diferença entre o Plano Grátis e o Plano Pro?",
+    a: "No Grátis você monitora 1 regra (2 palavras-chave e 1 estado) com acesso completo ao painel, Mini-CRM e e-mail. No Pro você libera alertas em tempo real no Telegram, até 10 regras, 15 palavras-chave por regra, todos os 27 estados e filtro por valor.",
   },
 ];
 
 export default async function HomePage() {
   const supabase = await createServerSupabaseClient();
   const user = supabase ? (await supabase.auth.getUser()).data.user : null;
+  const isAuthenticated = Boolean(user);
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <Navbar isAuthenticated={Boolean(user)} />
+      <Navbar isAuthenticated={isAuthenticated} variant="dark" />
 
-      {/* HERO SPLIT COM MOCKUP REAL DO TELEGRAM */}
-      <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-white via-slate-50 to-slate-100/70">
-        <div className="mx-auto max-w-6xl px-4 pb-14 pt-12 sm:px-6 sm:pt-16">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            {/* Texto */}
+      {/* ================================================================
+          1. EXECUTIVE DARK HERO
+      ================================================================ */}
+      <section className="relative overflow-hidden bg-[#070B14] text-white">
+        {/* Textura de grid + iluminação radial */}
+        <div aria-hidden="true" className="bg-grid-dark pointer-events-none absolute inset-0" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-0 h-[520px] w-[960px] -translate-x-1/2 rounded-full bg-gradient-to-b from-emerald-500/20 via-teal-500/10 to-transparent blur-3xl"
+        />
+
+        <div className="relative mx-auto max-w-6xl px-4 pb-24 pt-14 sm:px-6 sm:pb-28 sm:pt-20">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+            {/* Coluna Esquerda */}
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-emerald-800">
-                <Radar className="h-3.5 w-3.5" />
-                Conectado à API oficial do PNCP (Governo Federal)
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-300 backdrop-blur-sm">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+                API Oficial PNCP • Lei 14.133/2021
               </div>
 
-              <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-                Receba licitações públicas no{" "}
-                <span className="text-emerald-600">Telegram</span> antes dos concorrentes
+              <h1 className="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[3.4rem]">
+                Encontre licitações certas{" "}
+                <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-sky-400 bg-clip-text text-transparent">
+                  antes dos seus concorrentes
+                </span>
               </h1>
 
-              <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
-                Pare de perder horas garimpando o portal do governo. Configure suas palavras-chave,
-                cidade/estado e faixa de valor — o <strong>RadarPNCP</strong> varre pregões
-                eletrônicos e dispensas automaticamente e avisa você no celular.
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+                Chega de perder horas garimpando portais públicos. Configure suas palavras-chave,
+                cidade e faixa de valor — o <strong className="text-white">RadarPNCP</strong>{" "}
+                monitora pregões e dispensas automaticamente e entrega as oportunidades mastigadas
+                no seu <strong className="text-white">Telegram</strong>.
               </p>
 
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
-                  href={user ? "/dashboard" : "/login?mode=signup"}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-emerald-600/20 transition hover:bg-emerald-700"
+                  href={isAuthenticated ? "/dashboard" : "/login?mode=signup"}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400"
                 >
-                  {user ? "Ir para Meu Painel" : "Criar Alerta Grátis Agora"}
+                  {isAuthenticated ? "Abrir Meu Painel" : "Criar Alerta Grátis Agora"}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <a
                   href="#busca-ao-vivo"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/10"
                 >
-                  Testar Busca ao Vivo
+                  Explorar Editais ao Vivo
                 </a>
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-500">
-                <span className="flex items-center gap-1.5">
-                  <Check className="h-4 w-4 text-emerald-600" />
-                  Comece grátis sem cartão
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Check className="h-4 w-4 text-emerald-600" />
-                  Upgrade via Pix (R$ 39,90/mês)
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <Check className="h-4 w-4 text-emerald-600" />
-                  Ideal para MEI e PME
-                </span>
+              {/* Métricas reais e verificáveis */}
+              <div className="mt-10 grid grid-cols-2 gap-4 border-t border-white/10 pt-7 sm:grid-cols-4">
+                <div>
+                  <div className="font-mono text-xl font-bold text-white tabular-nums">27 UFs</div>
+                  <div className="mt-0.5 text-xs text-slate-400">Cobertura nacional</div>
+                </div>
+                <div>
+                  <div className="font-mono text-xl font-bold text-white tabular-nums">5.570</div>
+                  <div className="mt-0.5 text-xs text-slate-400">Municípios no PNCP</div>
+                </div>
+                <div>
+                  <div className="font-mono text-xl font-bold text-emerald-400 tabular-nums">
+                    R$ 39,90
+                  </div>
+                  <div className="mt-0.5 text-xs text-slate-400">Plano Pro via Pix</div>
+                </div>
+                <div>
+                  <div className="font-mono text-xl font-bold text-white tabular-nums">100%</div>
+                  <div className="mt-0.5 text-xs text-slate-400">Fonte oficial gov.br</div>
+                </div>
               </div>
             </div>
 
-            {/* Mockup Visual do Telegram */}
+            {/* Coluna Direita — Smartphone Mockup */}
             <div className="lg:col-span-5">
               <TelegramMockup />
             </div>
           </div>
-
-          {/* BUSCA AO VIVO */}
-          <div id="busca-ao-vivo" className="mx-auto mt-14 max-w-5xl scroll-mt-20">
-            <LiveSearchPreview />
-          </div>
         </div>
       </section>
 
-      {/* COMO FUNCIONA */}
-      <section id="como-funciona" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      {/* ================================================================
+          2. CONSOLE DE BUSCA AO VIVO (SOBREPONDO O HERO)
+      ================================================================ */}
+      <section id="busca-ao-vivo" className="relative z-10 -mt-12 scroll-mt-24 px-4 sm:px-6">
+        <div className="mx-auto max-w-5xl">
+          <LiveSearchPreview initialKeyword="aquisição" initialUf="SP" autoLoad />
+        </div>
+      </section>
+
+      {/* ================================================================
+          3. BENTO GRID ASSIMÉTRICO DE RECURSOS
+      ================================================================ */}
+      <section id="recursos" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-            Do cadastro ao primeiro alerta em menos de 2 minutos
+          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-700">
+            Arquitetura de precisão
+          </span>
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            Construído para a rotina real de quem disputa licitações
           </h2>
-          <p className="mt-3 text-slate-600">
-            Sem reuniões comerciais, sem contratos anuais obrigatórios e sem telas complicadas.
+          <p className="mt-3 text-base text-slate-600">
+            Sem dezenas de menus confusos. Apenas as ferramentas que economizam horas toda semana e
+            aumentam sua taxa de participação.
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
-              <Filter className="h-5 w-5" />
+        <div className="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-12">
+          {/* BENTO 1 (GRANDE): Filtros cirúrgicos com mini-UI */}
+          <div className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-7 shadow-sm lg:col-span-7">
+            <div>
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70">
+                <Filter className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 text-xl font-bold text-slate-900">
+                Filtros cirúrgicos — zero spam de editais fora do seu ramo
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                Combine palavras-chave, palavras negativas, município específico, modalidade e faixa
+                de valor. Antes de salvar, clique em <strong>Testar Regra Agora</strong> e veja os
+                matches reais dos últimos 5 dias.
+              </p>
             </div>
-            <h3 className="mt-4 text-lg font-bold text-slate-900">
-              1. Escolha seu nicho ou palavras-chave
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Use nossos modelos prontos de 1 clique ou personalize com palavras negativas,
-              município, estado e valor mínimo. Teste sua regra na hora antes de salvar.
-            </p>
+
+            {/* Mini-interface ilustrativa de filtros */}
+            <div className="mt-6 rounded-2xl border border-slate-200/90 bg-slate-50 p-4">
+              <div className="flex flex-wrap gap-2 text-xs">
+                <span className="rounded-lg bg-emerald-100 px-2.5 py-1 font-semibold text-emerald-900">
+                  + notebook
+                </span>
+                <span className="rounded-lg bg-emerald-100 px-2.5 py-1 font-semibold text-emerald-900">
+                  + servidor
+                </span>
+                <span className="rounded-lg bg-red-100 px-2.5 py-1 font-semibold text-red-800">
+                  - locação
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-lg bg-sky-100 px-2.5 py-1 font-semibold text-sky-900">
+                  <MapPin className="h-3 w-3" />
+                  São Paulo, Campinas
+                </span>
+                <span className="rounded-lg bg-slate-200 px-2.5 py-1 font-mono font-semibold text-slate-800">
+                  R$ 20k – R$ 500k
+                </span>
+              </div>
+              <div className="mt-3 flex items-center justify-between border-t border-slate-200/80 pt-2.5 text-xs">
+                <span className="font-semibold text-slate-700">
+                  🧪 Teste instantâneo no PNCP: <span className="text-emerald-700">12 editais compatíveis</span>
+                </span>
+                <span className="font-mono text-[11px] text-slate-400">0.8s</span>
+              </div>
+            </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
-              <Zap className="h-5 w-5" />
+          {/* BENTO 2 (DARK): Velocidade no Telegram */}
+          <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-800 bg-[#0B1120] p-7 text-white shadow-sm lg:col-span-5">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-16 -right-16 h-48 w-48 rounded-full bg-sky-500/20 blur-3xl"
+            />
+            <div className="relative">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-400/25">
+                <Send className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 text-xl font-bold text-white">
+                Alertas direto no Telegram, prontos para decidir
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-300">
+                Conecte sua conta em 1 clique sem precisar configurar nada técnico. Cada aviso chega
+                com órgão, cidade, valor estimado, prazo e link oficial do edital.
+              </p>
             </div>
-            <h3 className="mt-4 text-lg font-bold text-slate-900">
-              2. Robô monitora o PNCP automaticamente
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Nossa automação consulta a base oficial do governo ao longo do dia, filtrando pregões
-              eletrônicos e dispensas de licitação sem duplicidade.
-            </p>
+
+            <div className="relative mt-6 space-y-2.5">
+              <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs backdrop-blur-sm">
+                <span className="font-medium text-slate-200">Pregão • Prefeitura de Guarulhos</span>
+                <span className="font-mono font-bold text-emerald-400">R$ 214 mil</span>
+              </div>
+              <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs backdrop-blur-sm">
+                <span className="font-medium text-slate-200">Dispensa • Hospital Estadual SP</span>
+                <span className="font-mono font-bold text-emerald-400">R$ 48,5 mil</span>
+              </div>
+            </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
-              <Send className="h-5 w-5" />
+          {/* BENTO 3: Mini-CRM de Oportunidades */}
+          <div className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-7 shadow-sm lg:col-span-5">
+            <div>
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-200/80">
+                <Star className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 text-xl font-bold text-slate-900">
+                Mini-CRM e urgência de prazo no painel
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                Favorite os editais que vai disputar, descarte ruído, filtre os que encerram em
+                breve e envie o resumo pronto para o seu sócio no WhatsApp em 1 clique.
+              </p>
             </div>
-            <h3 className="mt-4 text-lg font-bold text-slate-900">
-              3. Receba no Telegram e organize no painel
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Cada oportunidade chega com órgão, valor estimado, prazo de encerramento e link
-              direto. Salve favoritos e compartilhe no WhatsApp com 1 clique.
-            </p>
+
+            <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-semibold text-red-700">
+                  <Clock className="h-3 w-3" />
+                  Encerra em 2d
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-800">
+                    <Star className="h-3 w-3 fill-amber-400 text-amber-500" />
+                    Salvo
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-600">
+                    <Share2 className="h-3 w-3" />
+                    WhatsApp
+                  </span>
+                </div>
+              </div>
+              <div className="mt-2.5 flex items-center justify-between border-t border-slate-200/70 pt-2 text-xs">
+                <span className="text-slate-500">Volume capturado na semana</span>
+                <span className="font-mono font-bold text-slate-900">R$ 1,77 mi</span>
+              </div>
+            </div>
+          </div>
+
+          {/* BENTO 4 (GRANDE): Cobertura Nacional + Modalidades */}
+          <div className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-7 shadow-sm lg:col-span-7">
+            <div>
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700 ring-1 ring-slate-200">
+                <Globe2 className="h-5 w-5" />
+              </div>
+              <h3 className="mt-4 text-xl font-bold text-slate-900">
+                Do MEI local à distribuidora nacional
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                Acompanhe <strong>Dispensas de Licitação</strong> na sua cidade ou monitore{" "}
+                <strong>Pregões Eletrônicos</strong> e <strong>Concorrências</strong> em todos os
+                27 estados simultaneamente — com modelos prontos de 1 clique por segmento.
+              </p>
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-2">
+              {["SP", "MG", "RJ", "PR", "RS", "SC", "BA", "DF", "GO", "PE", "CE", "+16 UFs"].map(
+                (uf) => (
+                  <span
+                    key={uf}
+                    className={`rounded-xl border px-3 py-1.5 font-mono text-xs font-semibold ${
+                      uf.startsWith("+")
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                        : "border-slate-200 bg-slate-50 text-slate-700"
+                    }`}
+                  >
+                    {uf}
+                  </span>
+                )
+              )}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* TABELA COMPARATIVA CONTRA CONCORRENTES */}
-      <section id="comparativo" className="border-t border-slate-200 bg-white py-16">
+      {/* ================================================================
+          4. TABELA COMPARATIVA EXECUTIVA
+      ================================================================ */}
+      <section id="comparativo" className="border-t border-slate-200 bg-white py-20">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-              Por que empresas trocam buscas manuais e suítes caras pelo RadarPNCP?
+            <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+              O mesmo resultado, sem pagar R$ 400/mês
             </h2>
-            <p className="mt-3 text-slate-600">
-              O essencial para encontrar e vencer licitações, por uma fração do preço.
+            <p className="mt-3 text-base text-slate-600">
+              Compare na prática o RadarPNCP com a busca manual e com suítes corporativas pesadas.
             </p>
           </div>
 
-          <div className="mt-10 overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
+          <div className="mt-10 overflow-x-auto rounded-3xl border border-slate-200 shadow-sm">
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50">
-                  <th className="p-4 font-bold text-slate-700">Recurso</th>
+                  <th className="p-4 pl-6 font-bold text-slate-700">Critério</th>
+                  <th className="p-4 text-center font-semibold text-slate-500">PNCP Manual</th>
                   <th className="p-4 text-center font-semibold text-slate-500">
-                    Portal PNCP Manual
+                    Suítes Tradicionais
                   </th>
-                  <th className="p-4 text-center font-semibold text-slate-500">
-                    Plataformas Tradicionais
-                  </th>
-                  <th className="bg-emerald-50 p-4 text-center font-extrabold text-emerald-800">
+                  <th className="bg-emerald-600 p-4 text-center font-extrabold text-white">
                     RadarPNCP
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 bg-white">
                 <tr>
-                  <td className="p-4 font-medium text-slate-900">Investimento mensal</td>
-                  <td className="p-4 text-center text-slate-600">Grátis (custa seu tempo)</td>
-                  <td className="p-4 text-center text-slate-600">R$ 250 a R$ 600/mês</td>
-                  <td className="bg-emerald-50/50 p-4 text-center font-bold text-emerald-700">
-                    Grátis ou R$ 39,90/mês
+                  <td className="p-4 pl-6 font-medium text-slate-900">Custo mensal</td>
+                  <td className="p-4 text-center text-slate-500">Grátis (gasta horas/dia)</td>
+                  <td className="p-4 text-center font-mono text-slate-600">R$ 250 – R$ 600</td>
+                  <td className="bg-emerald-50/70 p-4 text-center font-mono font-bold text-emerald-800">
+                    R$ 0 ou R$ 39,90
                   </td>
                 </tr>
                 <tr>
-                  <td className="p-4 font-medium text-slate-900">Alertas automáticos no Telegram</td>
+                  <td className="p-4 pl-6 font-medium text-slate-900">
+                    Alertas automáticos no Telegram
+                  </td>
                   <td className="p-4 text-center">
                     <X className="mx-auto h-4 w-4 text-red-400" />
                   </td>
                   <td className="p-4 text-center">
                     <Minus className="mx-auto h-4 w-4 text-slate-400" />
                   </td>
-                  <td className="bg-emerald-50/50 p-4 text-center">
+                  <td className="bg-emerald-50/70 p-4 text-center">
                     <Check className="mx-auto h-5 w-5 text-emerald-600" />
                   </td>
                 </tr>
                 <tr>
-                  <td className="p-4 font-medium text-slate-900">
-                    Teste ao vivo sem cadastro / sem vendedor
+                  <td className="p-4 pl-6 font-medium text-slate-900">
+                    Autoatendimento sem reunião comercial
                   </td>
                   <td className="p-4 text-center">
                     <Check className="mx-auto h-4 w-4 text-slate-400" />
@@ -228,13 +375,13 @@ export default async function HomePage() {
                   <td className="p-4 text-center">
                     <X className="mx-auto h-4 w-4 text-red-400" />
                   </td>
-                  <td className="bg-emerald-50/50 p-4 text-center">
+                  <td className="bg-emerald-50/70 p-4 text-center">
                     <Check className="mx-auto h-5 w-5 text-emerald-600" />
                   </td>
                 </tr>
                 <tr>
-                  <td className="p-4 font-medium text-slate-900">
-                    Filtro por palavras negativas e município
+                  <td className="p-4 pl-6 font-medium text-slate-900">
+                    Palavras negativas + município + teste instantâneo
                   </td>
                   <td className="p-4 text-center">
                     <X className="mx-auto h-4 w-4 text-red-400" />
@@ -242,19 +389,19 @@ export default async function HomePage() {
                   <td className="p-4 text-center">
                     <Check className="mx-auto h-4 w-4 text-emerald-600" />
                   </td>
-                  <td className="bg-emerald-50/50 p-4 text-center">
+                  <td className="bg-emerald-50/70 p-4 text-center">
                     <Check className="mx-auto h-5 w-5 text-emerald-600" />
                   </td>
                 </tr>
                 <tr>
-                  <td className="p-4 font-medium text-slate-900">
+                  <td className="p-4 pl-6 font-medium text-slate-900">
                     Pagamento via Pix sem fidelidade
                   </td>
                   <td className="p-4 text-center text-slate-400">—</td>
                   <td className="p-4 text-center">
                     <X className="mx-auto h-4 w-4 text-red-400" />
                   </td>
-                  <td className="bg-emerald-50/50 p-4 text-center">
+                  <td className="bg-emerald-50/70 p-4 text-center">
                     <Check className="mx-auto h-5 w-5 text-emerald-600" />
                   </td>
                 </tr>
@@ -264,132 +411,33 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* PREÇOS */}
-      <section id="precos" className="border-y border-slate-200 bg-slate-50 py-16 sm:py-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-              Preço transparente, sem contrato de fidelidade
-            </h2>
-            <p className="mt-3 text-slate-600">
-              Comece gratuitamente e libere o Plano Pro via Pix na hora quando quiser escalar.
-            </p>
-          </div>
+      {/* ================================================================
+          5. PREÇOS INTERATIVOS (MENSAL / ANUAL)
+      ================================================================ */}
+      <PricingSection isAuthenticated={isAuthenticated} />
 
-          <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2">
-            {/* FREE */}
-            <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-              <div>
-                <h3 className="text-lg font-bold text-slate-900">Plano Grátis</h3>
-                <p className="mt-1 text-sm text-slate-600">
-                  Ideal para testar e acompanhar seu nicho em 1 estado.
-                </p>
-                <div className="mt-6 flex items-baseline gap-1">
-                  <span className="text-4xl font-extrabold text-slate-900">R$ 0</span>
-                  <span className="text-sm text-slate-500">/mês</span>
-                </div>
-
-                <ul className="mt-6 space-y-3 text-sm text-slate-700">
-                  <li className="flex items-center gap-2.5">
-                    <Check className="h-4 w-4 text-emerald-600" />1 regra de monitoramento ativa
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <Check className="h-4 w-4 text-emerald-600" />
-                    Até 2 palavras-chave + filtro por município
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <Check className="h-4 w-4 text-emerald-600" />
-                    Monitoramento em 1 estado (UF)
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <Check className="h-4 w-4 text-emerald-600" />
-                    Painel com triagem (Salvar/Descartar) + e-mail
-                  </li>
-                </ul>
-              </div>
-
-              <Link
-                href="/login?mode=signup"
-                className="mt-8 block w-full rounded-xl border border-slate-300 bg-slate-50 py-3 text-center text-sm font-semibold text-slate-900 transition hover:bg-slate-100"
-              >
-                Começar Grátis
-              </Link>
-            </div>
-
-            {/* PRO */}
-            <div className="relative flex flex-col justify-between rounded-2xl border-2 border-emerald-600 bg-slate-900 p-8 text-white shadow-xl">
-              <span className="absolute -top-3 right-6 rounded-full bg-emerald-500 px-3 py-1 text-xs font-bold uppercase tracking-wide text-slate-950">
-                Mais Popular
-              </span>
-
-              <div>
-                <h3 className="text-lg font-bold">Plano Pro</h3>
-                <p className="mt-1 text-sm text-slate-300">
-                  Para empresas que querem disputar licitações toda semana.
-                </p>
-                <div className="mt-6 flex items-baseline gap-1">
-                  <span className="text-4xl font-extrabold">R$ 39,90</span>
-                  <span className="text-sm text-slate-400">/mês</span>
-                </div>
-                <p className="mt-1 text-xs text-emerald-400">
-                  Ou R$ 349,00 no plano anual (27% de desconto via Pix)
-                </p>
-
-                <ul className="mt-6 space-y-3 text-sm text-slate-200">
-                  <li className="flex items-center gap-2.5">
-                    <BellRing className="h-4 w-4 text-emerald-400" />
-                    <strong>Alertas instantâneos no Telegram</strong>
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <Check className="h-4 w-4 text-emerald-400" />
-                    Até 10 regras de monitoramento simultâneas
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <Check className="h-4 w-4 text-emerald-400" />
-                    Até 15 palavras-chave por regra + palavras negativas
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <Check className="h-4 w-4 text-emerald-400" />
-                    Cobertura nacional (todos os 27 estados + municípios)
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <Check className="h-4 w-4 text-emerald-400" />
-                    Filtro por valor estimado mínimo e máximo
-                  </li>
-                </ul>
-              </div>
-
-              <Link
-                href={user ? "/dashboard#upgrade" : "/login?mode=signup"}
-                className="mt-8 block w-full rounded-xl bg-emerald-500 py-3 text-center text-sm font-bold text-slate-950 transition hover:bg-emerald-400"
-              >
-                Ativar Plano Pro via Pix
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ — QUEBRA DE OBJEÇÕES */}
-      <section id="faq" className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+      {/* ================================================================
+          6. FAQ
+      ================================================================ */}
+      <section id="faq" className="mx-auto max-w-4xl px-4 py-20 sm:px-6">
         <div className="text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900">
+          <h2 className="text-3xl font-extrabold tracking-tight text-slate-900">
             Perguntas Frequentes
           </h2>
           <p className="mt-2 text-sm text-slate-600">
-            Tudo o que você precisa saber antes de configurar seu primeiro alerta.
+            Respostas diretas sobre dados oficiais, planos e funcionamento do monitoramento.
           </p>
         </div>
 
-        <div className="mt-8 space-y-3">
+        <div className="mt-10 space-y-3">
           {FAQ_ITEMS.map((item) => (
             <details
               key={item.q}
-              className="group rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm"
+              className="group rounded-2xl border border-slate-200 bg-white px-6 py-4 shadow-2xs transition hover:border-slate-300"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-slate-900">
                 <span>{item.q}</span>
-                <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition group-open:rotate-180" />
+                <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition group-open:rotate-180 group-open:text-emerald-600" />
               </summary>
               <p className="mt-3 text-sm leading-relaxed text-slate-600">{item.a}</p>
             </details>
@@ -397,54 +445,140 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* SEO PROGRAMÁTICO — LINKS POR CATEGORIA */}
-      <section className="border-t border-slate-200 bg-white py-14">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="text-2xl font-bold text-slate-900">
-                Licitações abertas por segmento
-              </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Páginas atualizadas automaticamente com editais públicos do PNCP em todos os
-                estados.
-              </p>
-            </div>
-            <Link
-              href="/licitacoes"
-              className="text-sm font-semibold text-emerald-700 hover:underline"
-            >
-              Ver todos os estados e categorias →
-            </Link>
-          </div>
+      {/* ================================================================
+          7. CTA FINAL DE CONVERSÃO
+      ================================================================ */}
+      <section className="px-4 pb-20 sm:px-6">
+        <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border border-slate-800 bg-[#070B14] px-6 py-14 text-center text-white shadow-2xl sm:px-12">
+          <div aria-hidden="true" className="bg-grid-dark pointer-events-none absolute inset-0" />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-0 h-64 w-[540px] -translate-x-1/2 rounded-full bg-emerald-500/20 blur-3xl"
+          />
 
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {SEO_CATEGORIES.map((cat) => (
+          <div className="relative mx-auto max-w-2xl">
+            <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+              Pronto para monitorar licitações no piloto automático?
+            </h2>
+            <p className="mt-3 text-base text-slate-300">
+              Crie sua conta grátis em menos de 1 minuto, teste suas palavras-chave ao vivo e
+              conecte seu Telegram.
+            </p>
+            <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
-                key={cat.slug}
-                href={`/licitacoes/sp/${cat.slug}`}
-                className="group rounded-xl border border-slate-200 bg-slate-50/70 p-4 transition hover:border-emerald-400 hover:bg-white hover:shadow-sm"
+                href={isAuthenticated ? "/dashboard" : "/login?mode=signup"}
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-7 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400"
               >
-                <h3 className="text-sm font-bold text-slate-900 group-hover:text-emerald-700">
-                  {cat.label}
-                </h3>
-                <p className="mt-1 line-clamp-2 text-xs text-slate-500">{cat.description}</p>
+                {isAuthenticated ? "Ir para o Painel" : "Criar Minha Conta Grátis"}
+                <ArrowRight className="h-4 w-4" />
               </Link>
-            ))}
+              <Link
+                href="/licitacoes"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
+              >
+                Ver diretório por estado
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="border-t border-slate-200 bg-slate-50 py-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-xs text-slate-500 sm:flex-row sm:px-6">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
-            <span>
-              RadarPNCP — Dados oficiais consumidos da API pública do PNCP (gov.br).
-            </span>
+      {/* ================================================================
+          8. FOOTER EXECUTIVO MULTI-COLUNAS
+      ================================================================ */}
+      <footer className="border-t border-slate-800 bg-[#070B14] text-slate-400">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
+            {/* Marca */}
+            <div className="md:col-span-4">
+              <BrandLogo theme="dark" />
+              <p className="mt-4 text-xs leading-relaxed text-slate-400">
+                Plataforma independente de monitoramento e alertas inteligentes de compras públicas,
+                integrada diretamente aos dados abertos oficiais do PNCP (Lei 14.133/2021).
+              </p>
+              <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-[11px] font-medium text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                Monitoramento PNCP operacional
+              </div>
+            </div>
+
+            {/* Produto */}
+            <div className="md:col-span-2">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-white">Produto</h3>
+              <ul className="mt-4 space-y-2.5 text-xs">
+                <li>
+                  <Link href="/licitacoes" className="transition hover:text-white">
+                    Buscar Editais
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/#recursos" className="transition hover:text-white">
+                    Recursos
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/#comparativo" className="transition hover:text-white">
+                    Comparativo
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/#precos" className="transition hover:text-white">
+                    Preços
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/login" className="transition hover:text-white">
+                    Acessar Painel
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Segmentos SEO */}
+            <div className="md:col-span-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+                Segmentos Populares
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-xs">
+                {SEO_CATEGORIES.slice(0, 5).map((cat) => (
+                  <li key={cat.slug}>
+                    <Link
+                      href={`/licitacoes/sp/${cat.slug}`}
+                      className="transition hover:text-white"
+                    >
+                      {cat.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Transparência */}
+            <div className="md:col-span-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+                Transparência &amp; Segurança
+              </h3>
+              <div className="mt-4 space-y-3 text-xs leading-relaxed">
+                <p className="flex items-start gap-2">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                  <span>
+                    Pagamentos Pix processados pelo Mercado Pago. Não armazenamos dados bancários ou
+                    de cartão.
+                  </span>
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  O RadarPNCP não possui vínculo governamental; utilizamos a API pública oficial do
+                  Portal Nacional de Contratações Públicas (gov.br).
+                </p>
+              </div>
+            </div>
           </div>
-          <div>© {new Date().getFullYear()} RadarPNCP. Todos os direitos reservados.</div>
+
+          <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-slate-500 sm:flex-row">
+            <span>© {new Date().getFullYear()} RadarPNCP. Todos os direitos reservados.</span>
+            <span>Feito no Brasil para quem vende para o setor público.</span>
+          </div>
         </div>
       </footer>
     </div>

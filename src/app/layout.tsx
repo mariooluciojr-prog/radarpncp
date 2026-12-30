@@ -3,11 +3,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "RadarPNCP — Alertas Automáticos de Licitações Públicas no Telegram",
+    default: "RadarPNCP — Inteligência e Alertas de Licitações Públicas no Telegram",
     template: "%s | RadarPNCP",
   },
   description:
-    "Monitore automaticamente pregões eletrônicos e dispensas de licitação direto da API oficial do PNCP. Receba alertas filtrados no Telegram e E-mail a partir de R$ 0.",
+    "Monitore automaticamente pregões eletrônicos e dispensas de licitação direto da API oficial do PNCP (Lei 14.133/2021). Receba alertas filtrados no Telegram e E-mail.",
   keywords: [
     "licitações públicas",
     "PNCP",
@@ -26,7 +26,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR">
-      <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased selection:bg-emerald-200 selection:text-emerald-950">
         {children}
       </body>
     </html>
