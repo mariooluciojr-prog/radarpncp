@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowDownUp,
   ArrowUpRight,
   Building2,
   Loader2,
@@ -15,10 +16,13 @@ import { DeadlineBadge } from "@/components/DeadlineBadge";
 import {
   ALERT_PRESETS,
   BRAZILIAN_UFS,
+  PNCP_MODALIDADES,
   formatCurrencyBRL,
   formatDateBR,
 } from "@/lib/constants";
 import type { Edital } from "@/lib/types";
+
+type SortMode = "recent" | "deadline" | "value_desc" | "value_asc";
 
 interface LiveSearchPreviewProps {
   initialKeyword?: string;
@@ -33,63 +37,107 @@ export function LiveSearchPreview({
 }: LiveSearchPreviewProps) {
   const [keyword, setKeyword] = useState(initialKeyword);
   const [uf, setUf] = useState(initialUf);
+  const [modalidade, setModalidade] = useState("");
+  const [minValue, setMinValue] = useState("");
+  const [maxValue, setMaxValue] = useState("");
+  const [sort, setSort] = useState<SortMode>("recent");
+  const [showFilters, setShowFilters] = useState(false);
+
   const [activePreset, setActivePreset] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [results, setResults] = useState<Edital[] | null>(null);
   const [meta, setMeta] = useState<{ totalColetado: number; totalFiltrado: number } | null>(null);
 
-  const executeSearch = useCallback(async (searchKeyword: string, searchUf: string) => {
-    setLoading(true);
-    setError(null);
+  const activeAdvancedCount =
+    (modalidade ? 1 : 0) + (minValue ? 1 : 0) + (maxValue ? 1 : 0);
 
-    try {
-      const params = new URLSearchParams();
-      if (searchKeyword.trim()) params.set("q", searchKeyword.trim());
-      if (searchUf) params.set("uf", searchUf);
-      params.set("days", "5");
+  const executeSearch = useCallback(
+    async (opts: {
+      q: string;
+      uf: string;
+      modalidade: string;
+      minValue: string;
+      maxValue: string;
+      sort: SortMode;
+    }) => {
+      setLoading(true);
+      setError(null);
 
-      const res = await fetch(`/api/pncp/search?${params.toString()}`);
-      const data = (await res.json()) as {
-        editais?: Edital[];
-        totalColetado?: number;
-        totalFiltrado?: number;
-        error?: string;
-      };
+      try {
+        const params = new URLSearchParams();
+        if (opts.q.trim()) params.set("q", opts.q.trim());
+        if (opts.uf) params.set("uf", opts.uf);
+        if (opts.modalidade) params.set("modalidade", opts.modalidade);
+        if (opts.minValue) params.set("minValue", opts.minValue);
+        if (opts.maxValue) params.set("maxValue", opts.maxValue);
+        params.set("sort", opts.sort);
+        params.set("days", "5");
 
-      if (!res.ok) {
-        throw new Error(data.error ?? "Erro ao consultar PNCP.");
+        const res = await fetch(`/api/pncp/search?${params.toString()}`);
+        const data = (await res.json()) as {
+          editais?: Edital[];
+          totalColetado?: number;
+          totalFiltrado?: number;
+          error?: string;
+        };
+
+        if (!res.ok) {
+          throw new Error(data.error ?? "Erro ao consultar PNCP.");
+        }
+
+        setResults(data.editais ?? []);
+        setMeta({
+          totalColetado: data.totalColetado ?? 0,
+          totalFiltrado: data.totalFiltrado ?? 0,
+        });
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Erro inesperado na busca.");
+      } finally {
+        setLoading(false);
       }
-
-      setResults(data.editais ?? []);
-      setMeta({
-        totalColetado: data.totalColetado ?? 0,
-        totalFiltrado: data.totalFiltrado ?? 0,
-      });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro inesperado na busca.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    },
+    []
+  );
 
   useEffect(() => {
     if (autoLoad) {
-      void executeSearch(initialKeyword, initialUf);
+      void executeSearch({
+        q: initialKeyword,
+        uf: initialUf,
+        modalidade: "",
+        minValue: "",
+        maxValue: "",
+        sort: "recent",
+      });
     }
   }, [autoLoad, executeSearch, initialKeyword, initialUf]);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setActivePreset(null);
-    void executeSearch(keyword, uf);
+    void executeSearch({ q: keyword, uf, modalidade, minValue, maxValue, sort });
   }
 
   function handleQuickChip(presetId: string, chipKeywords: string[]) {
     const query = chipKeywords.slice(0, 3).join(", ");
     setActivePreset(presetId);
     setKeyword(query);
-    void executeSearch(query, uf);
+    void executeSearch({ q: query, uf, modalidade, minValue, maxValue, sort });
+  }
+
+  function handleSortChange(nextSort: SortMode) {
+    setSort(nextSort);
+    if (results !== null) {
+      void executeSearch({ q: keyword, uf, modalidade, minValue, maxValue, sort: nextSort });
+    }
+  }
+
+  function handleClearAdvanced() {
+    setModalidade("");
+    setMinValue("");
+    setMaxValue("");
+    void executeSearch({ q: keyword, uf, modalidade: "", minValue: "", maxValue: "", sort });
   }
 
   function buildWhatsappShareUrl(edital: Edital) {
@@ -118,57 +166,153 @@ export function LiveSearchPreview({
           </span>
         </div>
 
-        <div className="flex items-center gap-2 font-mono text-[11px] text-slate-500">
-          <SlidersHorizontal className="h-3.5 w-3.5 text-slate-400" />
-          Pregões Eletrônicos + Dispensas (últimos 5 dias)
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Seletor de ordenação */}
+          <div className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-600">
+            <ArrowDownUp className="h-3.5 w-3.5 text-slate-400" />
+            <select
+              value={sort}
+              onChange={(e) => handleSortChange(e.target.value as SortMode)}
+              className="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none"
+              aria-label="Ordenar editais"
+            >
+              <option value="recent">Mais recentes</option>
+              <option value="deadline">Encerra primeiro</option>
+              <option value="value_desc">Maior valor</option>
+              <option value="value_asc">Menor valor</option>
+            </select>
+          </div>
+
+          {/* Botão Filtros Avançados */}
+          <button
+            type="button"
+            onClick={() => setShowFilters((prev) => !prev)}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+              showFilters || activeAdvancedCount > 0
+                ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-100"
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            Filtros
+            {activeAdvancedCount > 0 && (
+              <span className="rounded-full bg-emerald-600 px-1.5 py-0.2 font-mono text-[10px] text-white">
+                {activeAdvancedCount}
+              </span>
+            )}
+          </button>
         </div>
       </div>
 
       <div className="p-5 sm:p-6">
         {/* Barra de busca unificada */}
-        <form
-          onSubmit={handleSubmit}
-          className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50/70 p-2 shadow-inner sm:flex-row sm:items-center"
-        >
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
-            <input
-              type="text"
-              value={keyword}
-              onChange={(e) => {
-                setKeyword(e.target.value);
-                setActivePreset(null);
-              }}
-              placeholder="Digite palavras-chave (ex: notebook, limpeza, reforma, medicamentos)..."
-              className="w-full rounded-xl bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
-            />
-          </div>
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <div className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50/70 p-2 shadow-inner sm:flex-row sm:items-center">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+              <input
+                type="text"
+                value={keyword}
+                onChange={(e) => {
+                  setKeyword(e.target.value);
+                  setActivePreset(null);
+                }}
+                placeholder="Digite palavras-chave (ex: notebook, limpeza, reforma, medicamentos)..."
+                className="w-full rounded-xl bg-white py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+              />
+            </div>
 
-          <div className="hidden h-7 w-px bg-slate-200 sm:block" />
+            <div className="hidden h-7 w-px bg-slate-200 sm:block" />
 
-          <div className="sm:w-48">
-            <select
-              value={uf}
-              onChange={(e) => setUf(e.target.value)}
-              className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+            <div className="sm:w-48">
+              <select
+                value={uf}
+                onChange={(e) => setUf(e.target.value)}
+                className="w-full rounded-xl bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+              >
+                <option value="">Todo o Brasil</option>
+                {BRAZILIAN_UFS.map((item) => (
+                  <option key={item.sigla} value={item.sigla}>
+                    {item.sigla} — {item.nome}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600 disabled:opacity-60"
             >
-              <option value="">Todo o Brasil</option>
-              {BRAZILIAN_UFS.map((item) => (
-                <option key={item.sigla} value={item.sigla}>
-                  {item.sigla} — {item.nome}
-                </option>
-              ))}
-            </select>
+              {loading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Search className="h-4 w-4" />
+              )}
+              Consultar
+            </button>
           </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-600 disabled:opacity-60"
-          >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-            Consultar
-          </button>
+          {/* Painel expansível de filtros avançados */}
+          {showFilters && (
+            <div className="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-12">
+              <div className="sm:col-span-5">
+                <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  Modalidade
+                </label>
+                <select
+                  value={modalidade}
+                  onChange={(e) => setModalidade(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-emerald-500 focus:outline-none"
+                >
+                  <option value="">Pregão Eletrônico + Dispensa (Padrão)</option>
+                  {PNCP_MODALIDADES.map((mod) => (
+                    <option key={mod.id} value={String(mod.id)}>
+                      {mod.nome}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="sm:col-span-3">
+                <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  Valor mínimo (R$)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={minValue}
+                  onChange={(e) => setMinValue(e.target.value)}
+                  placeholder="Ex: 10000"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-3">
+                <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  Valor máximo (R$)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={maxValue}
+                  onChange={(e) => setMaxValue(e.target.value)}
+                  placeholder="Ex: 500000"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-end sm:col-span-1">
+                <button
+                  type="button"
+                  onClick={handleClearAdvanced}
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+                >
+                  Limpar
+                </button>
+              </div>
+            </div>
+          )}
         </form>
 
         {/* Chips rápidos por nicho */}
@@ -230,7 +374,7 @@ export function LiveSearchPreview({
           <div className="mt-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
               <span>
-                Exibindo <strong className="text-slate-900">{Math.min(results.length, 6)}</strong>{" "}
+                Exibindo <strong className="text-slate-900">{Math.min(results.length, 8)}</strong>{" "}
                 de <strong className="text-slate-900">{meta?.totalFiltrado ?? 0}</strong> editais
                 compatíveis ({meta?.totalColetado ?? 0} verificados agora).
               </span>
@@ -245,13 +389,12 @@ export function LiveSearchPreview({
 
             {results.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-8 text-center text-sm text-slate-600">
-                Nenhum edital publicado nos últimos 5 dias para essa combinação exata. Tente clicar
-                em um dos segmentos acima ou mudar o estado para{" "}
-                <strong>&quot;Todo o Brasil&quot;</strong>.
+                Nenhum edital encontrado com esses filtros nos últimos 5 dias. Tente limpar os
+                filtros avançados ou selecionar <strong>&quot;Todo o Brasil&quot;</strong>.
               </div>
             ) : (
-              <div className="max-h-[440px] space-y-2.5 overflow-y-auto pr-1">
-                {results.slice(0, 6).map((edital) => (
+              <div className="max-h-[460px] space-y-2.5 overflow-y-auto pr-1">
+                {results.slice(0, 8).map((edital) => (
                   <article
                     key={edital.numero_controle_pncp}
                     className="group relative rounded-2xl border border-slate-200/90 bg-white p-4 pl-5 transition hover:border-emerald-300 hover:shadow-md hover:shadow-slate-200/50"

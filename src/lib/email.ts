@@ -107,3 +107,57 @@ export async function sendEditaisDigestEmail(params: {
 
   return true;
 }
+
+/**
+ * Envia lembrete amigável de renovação via Pix quando o Plano Pro está a <= 3 dias de vencer.
+ */
+export async function sendRenewalReminderEmail(params: {
+  to: string;
+  userName?: string | null;
+  daysLeft: number;
+  expiresAt: string;
+}): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.EMAIL_FROM ?? "RadarPNCP <onboarding@resend.dev>";
+
+  if (!apiKey) return false;
+
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://radarpncp-xi.vercel.app";
+  const greeting = params.userName ? `Olá, ${escapeHtml(params.userName)}` : "Olá";
+  const dayLabel = params.daysLeft <= 1 ? "amanhã" : `em ${params.daysLeft} dias`;
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;padding:20px;background:#f8fafc;">
+      <div style="background:#070B14;color:#ffffff;padding:24px;border-radius:14px;">
+        <div style="font-size:18px;font-weight:700;">📡 RadarPNCP Pro</div>
+        <h2 style="font-size:20px;margin:14px 0 8px 0;color:#ffffff;">
+          ${greeting}, seu Plano Pro vence ${dayLabel}
+        </h2>
+        <p style="font-size:14px;color:#cbd5e1;line-height:1.6;margin:0 0 18px 0;">
+          Como o pagamento é via Pix sem cobrança automática no cartão, estamos avisando antes
+          (vencimento em <strong>${formatDateBR(params.expiresAt)}</strong>) para você não perder
+          nenhum alerta de licitação no Telegram.
+        </p>
+        <a href="${appUrl}/dashboard#upgrade" style="display:inline-block;background:#10b981;color:#022c22;text-decoration:none;font-size:14px;font-weight:700;padding:12px 20px;border-radius:10px;">
+          Renovar Plano Pro via Pix →
+        </a>
+      </div>
+    </div>
+  `;
+
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from,
+      to: [params.to],
+      subject: `[RadarPNCP] Seu Plano Pro vence ${dayLabel} — renove em 10s via Pix`,
+      html,
+    }),
+  });
+
+  return res.ok;
+}

@@ -571,6 +571,14 @@ export default async function HomePage() {
                   O RadarPNCP não possui vínculo governamental; utilizamos a API pública oficial do
                   Portal Nacional de Contratações Públicas (gov.br).
                 </p>
+                <div className="flex flex-wrap gap-4 pt-1 text-xs">
+                  <Link href="/termos" className="text-slate-300 transition hover:text-white">
+                    Termos de Uso
+                  </Link>
+                  <Link href="/privacidade" className="text-slate-300 transition hover:text-white">
+                    Privacidade (LGPD)
+                  </Link>
+                </div>
               </div>
             </div>
           </div>

@@ -102,7 +102,14 @@ export default async function ProgrammaticSeoPage({ params }: PageProps) {
             <Link href="/licitacoes" className="transition hover:text-white">
               Licitações
             </Link>{" "}
-            / <span className="font-semibold text-emerald-400">{ufObj.sigla}</span>
+            /{" "}
+            <Link
+              href={`/licitacoes/${ufObj.sigla.toLowerCase()}`}
+              className="transition hover:text-white"
+            >
+              {ufObj.sigla}
+            </Link>{" "}
+            / <span className="font-semibold text-emerald-400">{catObj.label}</span>
           </div>
 
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">

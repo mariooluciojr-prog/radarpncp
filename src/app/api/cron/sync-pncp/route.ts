@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { sendEditaisDigestEmail } from "@/lib/email";
+import { formatDateBR } from "@/lib/constants";
+import { sendEditaisDigestEmail, sendRenewalReminderEmail } from "@/lib/email";
 import { matchEditalAgainstRule } from "@/lib/matcher";
 import { isProActive } from "@/lib/mercadopago";
 import { fetchRecentEditaisBatch } from "@/lib/pncp";
@@ -195,6 +196,68 @@ async function runSync(request: Request) {
       }
     }
 
+    // 6. Lembrete automático de renovação Pro (<= 3 dias antes de vencer, sem duplicidade)
+    let renewalRemindersSent = 0;
+    const nowIso = new Date().toISOString();
+    const inThreeDaysIso = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://radarpncp-xi.vercel.app";
+
+    const expiringQuery = await admin
+      .from("profiles")
+      .select("id, email, full_name, plan_expires_at, telegram_chat_id, renewal_reminder_sent_for")
+      .eq("plan", "pro")
+      .gt("plan_expires_at", nowIso)
+      .lte("plan_expires_at", inThreeDaysIso);
+
+    if (!expiringQuery.error && expiringQuery.data) {
+      for (const prof of expiringQuery.data) {
+        if (!prof.plan_expires_at) continue;
+        if (prof.renewal_reminder_sent_for === prof.plan_expires_at) continue;
+
+        const daysLeft = Math.max(
+          1,
+          Math.ceil(
+            (new Date(prof.plan_expires_at).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+          )
+        );
+        const dayText = daysLeft === 1 ? "amanhã" : `em ${daysLeft} dias`;
+
+        let sentAny = false;
+
+        if (prof.telegram_chat_id) {
+          const okTg = await sendTelegramMessage(
+            prof.telegram_chat_id,
+            [
+              `⏳ <b>Seu Plano RadarPNCP Pro vence ${dayText} (${formatDateBR(prof.plan_expires_at)})</b>`,
+              "",
+              "Como o pagamento é via Pix (sem cobrança surpresa no cartão), avisamos antes para seus alertas em tempo real não pararem.",
+              "",
+              `🔗 <a href="${appUrl}/dashboard#upgrade">Renovar Plano Pro via Pix em 10 segundos</a>`,
+            ].join("\n")
+          );
+          if (okTg) sentAny = true;
+        }
+
+        if (prof.email) {
+          const okEmail = await sendRenewalReminderEmail({
+            to: prof.email,
+            userName: prof.full_name,
+            daysLeft,
+            expiresAt: prof.plan_expires_at,
+          });
+          if (okEmail) sentAny = true;
+        }
+
+        if (sentAny) {
+          await admin
+            .from("profiles")
+            .update({ renewal_reminder_sent_for: prof.plan_expires_at })
+            .eq("id", prof.id);
+          renewalRemindersSent++;
+        }
+      }
+    }
+
     return NextResponse.json({
       ok: true,
       fetched: editais.length,
@@ -202,6 +265,7 @@ async function runSync(request: Request) {
       dashboardMatches,
       telegramSent,
       emailsSent,
+      renewalRemindersSent,
       executedAt: new Date().toISOString(),
     });
   } catch (error) {

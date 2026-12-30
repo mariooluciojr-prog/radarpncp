@@ -12,6 +12,7 @@ create table if not exists public.profiles (
   full_name text,
   plan text not null default 'free' check (plan in ('free', 'pro')),
   plan_expires_at timestamptz,
+  renewal_reminder_sent_for timestamptz,
   telegram_chat_id text,
   telegram_username text,
   telegram_link_token text unique,

@@ -71,6 +71,36 @@ export default async function LicitacoesHubPage() {
       <main className="relative z-10 mx-auto -mt-12 max-w-6xl px-4 pb-20 sm:px-6">
         <LiveSearchPreview initialKeyword="" initialUf="" autoLoad />
 
+        {/* DIRETÓRIO COMPLETO DOS 27 ESTADOS */}
+        <section className="mt-14">
+          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-emerald-700">
+            Cobertura Nacional
+          </span>
+          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-slate-900">
+            Explorar Licitações por Estado (27 UFs)
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Acesse a página dedicada de qualquer estado brasileiro com busca ao vivo pré-filtrada.
+          </p>
+
+          <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            {BRAZILIAN_UFS.map((uf) => (
+              <Link
+                key={uf.sigla}
+                href={`/licitacoes/${uf.sigla.toLowerCase()}`}
+                className="group flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-2xs transition hover:border-emerald-400 hover:bg-emerald-50/50"
+              >
+                <span className="truncate text-xs font-semibold text-slate-800 group-hover:text-emerald-900">
+                  {uf.nome}
+                </span>
+                <span className="ml-2 rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[11px] font-bold text-slate-600 group-hover:bg-emerald-600 group-hover:text-white">
+                  {uf.sigla}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {/* MATRIZ CATEGORIA x ESTADO */}
         <section className="mt-14">
           <div className="flex flex-wrap items-end justify-between gap-4">
